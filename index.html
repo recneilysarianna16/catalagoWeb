@@ -39,6 +39,13 @@
       box-shadow: 0 0 0 3px var(--brand-soft);
       border-color: var(--brand-color);
     }
+    input.option-radio:checked + .option-pill {
+      border-color: var(--brand-color);
+      background-color: var(--brand-soft);
+      color: var(--brand-color);
+      font-weight: 700;
+      box-shadow: 0 0 0 1px var(--brand-color);
+    }
 
     .hero-gradient {
       background: linear-gradient(135deg, #0f172a 0%, var(--brand-color) 100%);
@@ -59,13 +66,6 @@
     }
     .animate-pop {
       animation: pop 0.25s ease-out;
-    }
-    input.peer:checked + div {
-      border-color: var(--brand-color);
-      background-color: var(--brand-soft);
-      color: var(--brand-color);
-      font-weight: 700;
-      box-shadow: 0 0 0 1px var(--brand-color);
     }
   </style>
 </head>
@@ -502,6 +502,26 @@
 
       <!-- PANEL PRINCIPAL DEL ADMINISTRADOR -->
       <div id="admin-dashboard" class="hidden space-y-6">
+        <!-- Pestañas Admin -->
+        <div class="flex gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
+          <button
+            id="tab-products-btn"
+            type="button"
+            class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-brand text-white transition"
+          >
+            Productos y Tasa
+          </button>
+          <button
+            id="tab-orders-btn"
+            type="button"
+            class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1.5"
+          >
+            <span>Pedidos recibidos</span>
+            <span id="admin-orders-count" class="px-1.5 py-0.5 text-[11px] rounded-full bg-slate-200 text-slate-700">0</span>
+          </button>
+        </div>
+
+        <div id="admin-tab-products" class="space-y-6">
         <div id="demo-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-900">
           <p class="font-bold mb-1">Modo Demo Local activo</p>
           <p class="text-amber-800">
@@ -655,6 +675,25 @@
           </div>
           <ul id="admin-products-list" class="divide-y divide-slate-100"></ul>
         </section>
+        </div>
+
+        <!-- PESTAÑA PEDIDOS RECIBIDOS -->
+        <div id="admin-tab-orders" class="hidden space-y-4">
+          <div class="flex items-center justify-between bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Historial de pedidos</h3>
+              <p class="text-xs text-slate-500">Se registran automáticamente cuando el cliente envía su pedido por WhatsApp.</p>
+            </div>
+            <button
+              id="refresh-orders-btn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition shrink-0"
+            >
+              Actualizar
+            </button>
+          </div>
+          <ul id="admin-orders-list" class="space-y-3"></ul>
+        </div>
       </div>
     </div>
   </div>
@@ -738,44 +777,56 @@
             <span class="block text-xs font-semibold text-slate-700 mb-1.5">Método de entrega</span>
             <div class="grid grid-cols-2 gap-2">
               <label class="cursor-pointer">
-                <input type="radio" name="delivery-method" value="Delivery" class="peer sr-only" checked />
-                <div class="text-center py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand transition">
+                <input type="radio" name="delivery-method" value="Delivery" class="option-radio sr-only" checked />
+                <div class="option-pill text-center py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 transition">
                   Delivery
                 </div>
               </label>
               <label class="cursor-pointer">
-                <input type="radio" name="delivery-method" value="Retiro en tienda" class="peer sr-only" />
-                <div class="text-center py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand transition">
+                <input type="radio" name="delivery-method" value="Retiro en tienda" class="option-radio sr-only" />
+                <div class="option-pill text-center py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 transition">
                   Retiro en tienda
                 </div>
               </label>
             </div>
           </div>
 
+          <div id="delivery-address-wrap">
+            <label for="customer-address" class="block text-xs font-semibold text-slate-700 mb-1">
+              Zona o dirección de entrega
+            </label>
+            <input
+              id="customer-address"
+              type="text"
+              placeholder="Ej: Urb. Nueva Segovia, Calle 3..."
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white transition"
+            />
+          </div>
+
           <div>
             <span class="block text-xs font-semibold text-slate-700 mb-1.5">Método de pago</span>
             <div class="grid grid-cols-2 gap-2">
               <label class="cursor-pointer">
-                <input type="radio" name="payment-method" value="Pago Móvil" class="peer sr-only" checked />
-                <div class="text-center py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand transition">
+                <input type="radio" name="payment-method" value="Pago Móvil" class="option-radio sr-only" checked />
+                <div class="option-pill text-center py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 transition">
                   Pago Móvil
                 </div>
               </label>
               <label class="cursor-pointer">
-                <input type="radio" name="payment-method" value="Divisas efectivo" class="peer sr-only" />
-                <div class="text-center py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand transition">
+                <input type="radio" name="payment-method" value="Divisas efectivo" class="option-radio sr-only" />
+                <div class="option-pill text-center py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 transition">
                   Divisas efectivo
                 </div>
               </label>
               <label class="cursor-pointer">
-                <input type="radio" name="payment-method" value="Zelle" class="peer sr-only" />
-                <div class="text-center py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand transition">
+                <input type="radio" name="payment-method" value="Zelle" class="option-radio sr-only" />
+                <div class="option-pill text-center py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 transition">
                   Zelle
                 </div>
               </label>
               <label class="cursor-pointer">
-                <input type="radio" name="payment-method" value="Punto" class="peer sr-only" />
-                <div class="text-center py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand transition">
+                <input type="radio" name="payment-method" value="Punto" class="option-radio sr-only" />
+                <div class="option-pill text-center py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 transition">
                   Punto
                 </div>
               </label>
@@ -815,13 +866,13 @@
     // CONFIGURACIÓN DE LA TIENDA Y CONEXIÓN A SUPABASE
     // =========================================================================
     const CONFIG_TIENDA = {
-      nombreTienda: 'Ari Fashion',
+      nombreTienda: 'Aura Urbana',
       heroTitulo: 'Descubre tu estilo único',
       eslogan: 'Básicos esenciales y accesorios con estilo contemporáneo. Calidad y comodidad en cada prenda.',
-      whatsapp: '584168580493',     // Tu WhatsApp internacional sin '+' ni espacios
-      instagram: 'Ari_Fashion',   // Usuario de Instagram sin '@'
+      whatsapp: '584120000000',     // Tu WhatsApp internacional sin '+' ni espacios
+      instagram: 'auravenezuela',   // Usuario de Instagram sin '@'
       tasaBCV: 46.50,               // Tasa inicial (se actualiza desde Supabase o el panel Admin)
-      colorPrincipal: '#C026D3',    // Color de tu marca
+      colorPrincipal: '#0F766E',    // Color de tu marca
 
       // Ocultar acceso al panel de administrador en la tienda pública:
       // false = Oculto para clientes (solo entras escribiendo #admin al final de la URL)
@@ -830,9 +881,9 @@
 
       // Información comercial para el pie de página
       etiquetasValor: ['Detal y Mayor', 'Envíos Nacionales'],
-      ubicaciones: [' Barquisimeto, Edo Lara', ],
+      ubicaciones: ['Centro Comercial Las Trinitarias, Barquisimeto', 'Av. 20 con Calle 21, Barquisimeto'],
       horario: 'Lun a Sáb · 9:00 AM – 6:30 PM',
-      desarrolladoPor: 'Ari Code', // Pon tu nombre o agencia (o '' para ocultarlo)
+      desarrolladoPor: 'Tu Marca Web', // Pon tu nombre o agencia (o '' para ocultarlo)
 
       // Preguntas frecuentes (FAQ)
       faqs: [
@@ -852,8 +903,8 @@
 
       // Pega aquí tus credenciales de Supabase (Data API -> URL y API Keys -> Publishable key).
       // Si los dejas vacíos (''), la tienda funciona en Modo Demo Local.
-      supabaseUrl: 'https://naduljqaxdruarxirblm.supabase.co',
-      supabaseAnonKey: 'sb_publishable_7EawtpUb-uRwB40ZfeRvUw_zXhwNFFn',
+      supabaseUrl: '',
+      supabaseAnonKey: '',
 
       // Productos de ejemplo (se muestran en Modo Demo si Supabase no está configurado aún)
       productos: [
@@ -938,6 +989,7 @@
     const STORAGE_CART_KEY = 'catalogo_whatsapp_carrito_v1';
     const STORAGE_DEMO_PRODUCTS_KEY = 'catalogo_demo_productos_v2';
     const STORAGE_DEMO_BCV_KEY = 'catalogo_demo_bcv_v1';
+    const STORAGE_DEMO_ORDERS_KEY = 'catalogo_demo_pedidos_v1';
 
     let supabaseClient = null;
     const isSupabaseConfigured = Boolean(
@@ -962,7 +1014,9 @@
       selectedVariants: {},
       cart: [],
       adminUser: null,
-      confirmDeleteId: null
+      confirmDeleteId: null,
+      orders: [],
+      activeAdminTab: 'products'
     };
 
     const el = {
@@ -1019,6 +1073,8 @@
       cartItemsList: document.getElementById('cart-items-list'),
       checkoutForm: document.getElementById('checkout-form'),
       customerName: document.getElementById('customer-name'),
+      deliveryAddressWrap: document.getElementById('delivery-address-wrap'),
+      customerAddress: document.getElementById('customer-address'),
       nameError: document.getElementById('name-error'),
       cartFooter: document.getElementById('cart-footer'),
       cartSubtotalUsd: document.getElementById('cart-subtotal-usd'),
@@ -1057,7 +1113,14 @@
       uploadStatus: document.getElementById('upload-status'),
       saveProductBtn: document.getElementById('save-product-btn'),
       adminProdCount: document.getElementById('admin-prod-count'),
-      adminProductsList: document.getElementById('admin-products-list')
+      adminProductsList: document.getElementById('admin-products-list'),
+      tabProductsBtn: document.getElementById('tab-products-btn'),
+      tabOrdersBtn: document.getElementById('tab-orders-btn'),
+      adminTabProducts: document.getElementById('admin-tab-products'),
+      adminTabOrders: document.getElementById('admin-tab-orders'),
+      adminOrdersCount: document.getElementById('admin-orders-count'),
+      refreshOrdersBtn: document.getElementById('refresh-orders-btn'),
+      adminOrdersList: document.getElementById('admin-orders-list')
     };
 
     let toastTimer = null;
@@ -1171,6 +1234,136 @@
       renderProducts();
       renderCart();
       renderAdminProducts();
+      loadAdminOrders();
+    }
+
+    function switchAdminTab(tabName) {
+      state.activeAdminTab = tabName;
+      const isProducts = tabName === 'products';
+      el.adminTabProducts.classList.toggle('hidden', !isProducts);
+      el.adminTabOrders.classList.toggle('hidden', isProducts);
+
+      el.tabProductsBtn.className = isProducts
+        ? 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-brand text-white transition'
+        : 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
+      el.tabOrdersBtn.className = !isProducts
+        ? 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-brand text-white transition flex items-center justify-center gap-1.5'
+        : 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1.5';
+
+      if (!isProducts) loadAdminOrders();
+    }
+
+    async function loadAdminOrders() {
+      if (supabaseClient && state.adminUser) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('pedidos')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .limit(50);
+          if (!error && Array.isArray(data)) {
+            state.orders = data;
+            renderAdminOrders();
+            return;
+          }
+        } catch (e) {}
+      }
+      try {
+        state.orders = JSON.parse(localStorage.getItem(STORAGE_DEMO_ORDERS_KEY) || '[]');
+      } catch (e) {
+        state.orders = [];
+      }
+      renderAdminOrders();
+    }
+
+    async function updateOrderStatus(orderId, newStatus) {
+      if (supabaseClient && state.adminUser) {
+        try {
+          const { error } = await supabaseClient
+            .from('pedidos')
+            .update({ estado: newStatus })
+            .eq('id', orderId);
+          if (error) throw error;
+          showToast(`Pedido marcado como ${newStatus}`);
+          await loadAdminOrders();
+          return;
+        } catch (err) {
+          showToast(`Error: ${err.message}`);
+          return;
+        }
+      }
+      const order = state.orders.find((o) => Number(o.id) === Number(orderId));
+      if (order) {
+        order.estado = newStatus;
+        try {
+          localStorage.setItem(STORAGE_DEMO_ORDERS_KEY, JSON.stringify(state.orders));
+        } catch (e) {}
+        renderAdminOrders();
+        showToast(`Pedido marcado como ${newStatus} (Demo)`);
+      }
+    }
+
+    function renderAdminOrders() {
+      el.adminOrdersCount.textContent = state.orders.length;
+      if (state.orders.length === 0) {
+        el.adminOrdersList.innerHTML = '<li class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">Aún no hay pedidos registrados.</li>';
+        return;
+      }
+
+      const badgeMap = {
+        'Pendiente': 'bg-amber-100 text-amber-800',
+        'Pagado': 'bg-blue-100 text-blue-800',
+        'Entregado': 'bg-emerald-100 text-emerald-800',
+        'Cancelado': 'bg-rose-100 text-rose-800'
+      };
+
+      el.adminOrdersList.innerHTML = state.orders.map((ord) => {
+        const fecha = ord.created_at ? new Date(ord.created_at).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' }) : '';
+        const itemsHtml = (Array.isArray(ord.items) ? ord.items : []).map((it) => {
+          const v = it.variante ? ` (${escapeHTML(it.variante)})` : '';
+          return `<li>${it.cantidad}x ${escapeHTML(it.nombre)}${v} — ${formatUSD(it.precio_usd * it.cantidad)}</li>`;
+        }).join('');
+        const badgeCls = badgeMap[ord.estado] || 'bg-slate-100 text-slate-700';
+
+        return `
+          <li class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-extrabold text-slate-900">#${escapeHTML(ord.codigo || ord.id)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}">${escapeHTML(ord.estado || 'Pendiente')}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">${escapeHTML(ord.cliente_nombre)} · ${escapeHTML(fecha)}</p>
+              </div>
+              <div class="text-right">
+                <span class="block text-sm font-extrabold text-slate-900">${formatUSD(ord.total_usd)}</span>
+                ${Number(ord.total_bs) > 0 ? `<span class="block text-[11px] text-slate-500">Bs. ${Number(ord.total_bs).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>` : ''}
+              </div>
+            </div>
+
+            <ul class="text-xs text-slate-700 bg-slate-50 rounded-xl p-2.5 space-y-1">
+              ${itemsHtml}
+            </ul>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+              <div class="text-slate-600">
+                <span><strong>${escapeHTML(ord.metodo_entrega)}</strong>${ord.direccion ? ` (${escapeHTML(ord.direccion)})` : ''}</span>
+                <span> · ${escapeHTML(ord.metodo_pago)}</span>
+              </div>
+              <select
+                data-order-id="${ord.id}"
+                aria-label="Cambiar estado del pedido"
+                class="order-status-select px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700"
+              >
+                <option value="Pendiente" ${ord.estado === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+                <option value="Pagado" ${ord.estado === 'Pagado' ? 'selected' : ''}>Pagado</option>
+                <option value="Entregado" ${ord.estado === 'Entregado' ? 'selected' : ''}>Entregado</option>
+                <option value="Cancelado" ${ord.estado === 'Cancelado' ? 'selected' : ''}>Cancelado</option>
+              </select>
+            </div>
+          </li>
+        `;
+      }).join('');
     }
 
     function loadDemoData() {
@@ -1634,7 +1827,32 @@
       document.body.classList.remove('overflow-hidden');
     }
 
-    function sendWhatsAppOrder() {
+    function generateOrderCode() {
+      const prefix = (CONFIG_TIENDA.nombreTienda || 'PD')
+        .replace(/[^a-zA-Z]/g, '')
+        .slice(0, 2)
+        .toUpperCase() || 'PD';
+      const num = Math.floor(1000 + Math.random() * 9000);
+      return `${prefix}-${num}`;
+    }
+
+    async function saveOrderRecord(orderData) {
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('pedidos').insert([orderData]);
+          return;
+        } catch (e) {
+          // Respaldo local si la tabla pedidos aún no existe
+        }
+      }
+      try {
+        const existing = JSON.parse(localStorage.getItem(STORAGE_DEMO_ORDERS_KEY) || '[]');
+        existing.unshift({ id: Date.now(), created_at: new Date().toISOString(), ...orderData });
+        localStorage.setItem(STORAGE_DEMO_ORDERS_KEY, JSON.stringify(existing));
+      } catch (e) {}
+    }
+
+    async function sendWhatsAppOrder() {
       if (state.cart.length === 0) return;
 
       const nombre = el.customerName.value.trim();
@@ -1649,9 +1867,31 @@
       const paymentEl = document.querySelector('input[name="payment-method"]:checked');
       const metodoEntrega = deliveryEl ? deliveryEl.value : 'Delivery';
       const metodoPago = paymentEl ? paymentEl.value : 'Pago Móvil';
+      const direccion = metodoEntrega === 'Delivery' ? el.customerAddress.value.trim() : '';
 
       const subtotalUSD = state.cart.reduce((sum, item) => sum + item.precioUSD * item.cantidad, 0);
+      const totalBs = Number(state.tasaBCV) > 0 ? Number((subtotalUSD * Number(state.tasaBCV)).toFixed(2)) : 0;
       const showBs = Number(state.tasaBCV) > 0;
+      const codigo = generateOrderCode();
+
+      const orderRecord = {
+        codigo,
+        cliente_nombre: nombre,
+        metodo_entrega: metodoEntrega,
+        direccion,
+        metodo_pago: metodoPago,
+        items: state.cart.map((i) => ({
+          nombre: i.nombre,
+          variante: i.variante || '',
+          cantidad: i.cantidad,
+          precio_usd: i.precioUSD
+        })),
+        total_usd: Number(subtotalUSD.toFixed(2)),
+        total_bs: totalBs,
+        estado: 'Pendiente'
+      };
+
+      await saveOrderRecord(orderRecord);
 
       const lineasProductos = state.cart.map((item) => {
         const varianteTexto = item.variante ? ` (${item.variante})` : '';
@@ -1660,7 +1900,7 @@
       }).join('\n');
 
       const lineasMensaje = [
-        `🛍️ *NUEVO PEDIDO — ${CONFIG_TIENDA.nombreTienda.toUpperCase()}*`,
+        `🛍️ *NUEVO PEDIDO #${codigo} — ${CONFIG_TIENDA.nombreTienda.toUpperCase()}*`,
         ``,
         `👤 *Cliente:* ${nombre}`,
         ``,
@@ -1674,9 +1914,11 @@
         lineasMensaje.push(`🇻🇪 *Total Bs. (BCV ${Number(state.tasaBCV).toFixed(2)}):* ${formatBs(subtotalUSD)}`);
       }
 
+      lineasMensaje.push(``, `🚚 *Entrega:* ${metodoEntrega}`);
+      if (direccion) {
+        lineasMensaje.push(`📍 *Dirección:* ${direccion}`);
+      }
       lineasMensaje.push(
-        ``,
-        `🚚 *Entrega:* ${metodoEntrega}`,
         `💳 *Pago:* ${metodoPago}`,
         ``,
         `¡Hola! Quisiera confirmar la disponibilidad de este pedido. 🙏`
@@ -1955,6 +2197,22 @@
       });
 
       el.sendWhatsappBtn.addEventListener('click', sendWhatsAppOrder);
+
+      // Mostrar/ocultar campo de dirección según Delivery o Retiro en tienda
+      document.querySelectorAll('input[name="delivery-method"]').forEach((radio) => {
+        radio.addEventListener('change', (e) => {
+          el.deliveryAddressWrap.classList.toggle('hidden', e.target.value !== 'Delivery');
+        });
+      });
+
+      // Pestañas y acciones de Pedidos en Admin
+      el.tabProductsBtn.addEventListener('click', () => switchAdminTab('products'));
+      el.tabOrdersBtn.addEventListener('click', () => switchAdminTab('orders'));
+      el.refreshOrdersBtn.addEventListener('click', loadAdminOrders);
+      el.adminOrdersList.addEventListener('change', (e) => {
+        const sel = e.target.closest('.order-status-select');
+        if (sel) updateOrderStatus(sel.dataset.orderId, sel.value);
+      });
 
       // Navegación Admin
       el.openAdminBtn.addEventListener('click', showAdminView);
