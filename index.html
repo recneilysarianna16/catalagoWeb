@@ -1925,7 +1925,7 @@
       );
 
       const telefono = String(CONFIG_TIENDA.whatsapp).replace(/\D/g, '');
-      const url = `https://wa.me/${telefono}?text=${encodeURIComponent(lineasMensaje.join('\n'))}`;
+     const url = `https://api.whatsapp.com/send?phone=${telefono}&text=${encodeURIComponent(lineasMensaje.join('\n'))}`;
       window.open(url, '_blank', 'noopener,noreferrer');
     }
 
