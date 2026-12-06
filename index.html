@@ -558,12 +558,21 @@
                 class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
               />
             </div>
-            <button
-              type="submit"
-              class="px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-bold transition shrink-0"
-            >
-              Actualizar tasa
-            </button>
+            <div class="flex gap-2 shrink-0">
+              <button
+                id="sync-bcv-btn"
+                type="button"
+                class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition"
+              >
+                Consultar BCV hoy
+              </button>
+              <button
+                type="submit"
+                class="px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-bold transition"
+              >
+                Actualizar tasa
+              </button>
+            </div>
           </form>
         </section>
 
@@ -931,7 +940,8 @@
       eslogan: 'Básicos esenciales y accesorios con estilo contemporáneo. Calidad y comodidad en cada prenda.',
       whatsapp: '584168580493',     // Tu WhatsApp internacional sin '+' ni espacios
       instagram: 'Ari_Fashion',   // Usuario de Instagram sin '@'
-      tasaBCV: 46.50,               // Tasa inicial (se actualiza desde Supabase o el panel Admin)
+      tasaBCV: 46.50,               // Tasa de respaldo si falla la API o si desactivas la automática
+      tasaBCVAutomatica: true,      // true = actualiza sola cada día desde DolarApi BCV | false = manual
       colorPrincipal: '#BE185D',    // Color de tu marca
 
       // Ocultar acceso al panel de administrador en la tienda pública:
@@ -1171,6 +1181,7 @@
       demoBanner: document.getElementById('demo-banner'),
       bcvForm: document.getElementById('bcv-form'),
       adminBcvInput: document.getElementById('admin-bcv-input'),
+      syncBcvBtn: document.getElementById('sync-bcv-btn'),
       logoForm: document.getElementById('logo-form'),
       adminLogoPreview: document.getElementById('admin-logo-preview'),
       adminLogoLetter: document.getElementById('admin-logo-letter'),
@@ -1429,6 +1440,9 @@
         loadDemoData();
       }
 
+      if (CONFIG_TIENDA.tasaBCVAutomatica) {
+        await fetchLiveBCVRate(false);
+      }
       renderHeaderRates();
       renderCategories();
       renderCategoryCards();
@@ -1642,6 +1656,31 @@
         el.adminLogoPreview.classList.add('hidden');
         el.adminLogoLetter.classList.remove('hidden');
       }
+    }
+
+    async function fetchLiveBCVRate(showFeedback = true) {
+      try {
+        const res = await fetch('https://ve.dolarapi.com/v1/dolares/oficial');
+        if (!res.ok) throw new Error('No disponible');
+        const data = await res.json();
+        const rate = Number(data.promedio || data.venta || data.compra);
+        if (rate > 0) {
+          state.tasaBCV = Number(rate.toFixed(2));
+          renderHeaderRates();
+          renderProducts();
+          renderOffersCarousel();
+          renderCart();
+          if (showFeedback) {
+            showToast(`Tasa BCV del día: Bs. ${state.tasaBCV.toFixed(2)}`);
+          }
+          return state.tasaBCV;
+        }
+      } catch (e) {
+        if (showFeedback) {
+          showToast('No se pudo consultar la API del BCV; usando tasa guardada');
+        }
+      }
+      return null;
     }
 
     function renderHeaderRates() {
@@ -2521,6 +2560,9 @@ const url = esMovil
         showAdminView();
         showToast('Sesión cerrada');
       });
+
+      // Consultar tasa BCV en vivo desde Admin
+      el.syncBcvBtn.addEventListener('click', () => fetchLiveBCVRate(true));
 
       // Tasa BCV
       el.bcvForm.addEventListener('submit', async (e) => {
