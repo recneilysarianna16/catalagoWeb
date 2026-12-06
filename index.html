@@ -272,6 +272,17 @@
         <!-- Tarjetas generadas dinámicamente -->
       </div>
 
+      <!-- Botón Cargar más (Paginación) -->
+      <div id="load-more-wrap" class="hidden mt-8 text-center">
+        <button
+          id="load-more-btn"
+          type="button"
+          class="px-6 py-3 rounded-xl bg-white border border-slate-300 hover:border-brand hover:text-brand text-sm font-bold text-slate-700 shadow-xs transition"
+        >
+          Cargar más productos
+        </button>
+      </div>
+
       <!-- Estado vacío -->
       <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-slate-200">
         <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
@@ -719,13 +730,26 @@
               <h3 class="text-sm font-bold text-slate-900">Historial de pedidos</h3>
               <p class="text-xs text-slate-500">Se registran automáticamente cuando el cliente envía su pedido por WhatsApp.</p>
             </div>
-            <button
-              id="refresh-orders-btn"
-              type="button"
-              class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition shrink-0"
-            >
-              Actualizar
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <select
+                id="orders-status-filter"
+                aria-label="Filtrar pedidos por estado"
+                class="px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700"
+              >
+                <option value="Todos">Todos</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="Pagado">Pagado</option>
+                <option value="Entregado">Entregado</option>
+                <option value="Cancelado">Cancelado</option>
+              </select>
+              <button
+                id="refresh-orders-btn"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition shrink-0"
+              >
+                Actualizar
+              </button>
+            </div>
           </div>
           <ul id="admin-orders-list" class="space-y-3"></ul>
         </div>
@@ -1043,8 +1067,16 @@
       );
     }
 
+    const PAGE_SIZE = 24;
     const state = {
       products: [],
+      categories: [],
+      categoryCounts: {},
+      offerProducts: [],
+      totalProductsCount: 0,
+      currentPage: 0,
+      hasMoreProducts: false,
+      isLoadingProducts: false,
       tasaBCV: Number(CONFIG_TIENDA.tasaBCV) || 0,
       logoUrl: CONFIG_TIENDA.logoUrl || '',
       searchQuery: '',
@@ -1054,7 +1086,9 @@
       adminUser: null,
       confirmDeleteId: null,
       orders: [],
-      activeAdminTab: 'products'
+      ordersFilter: 'Todos',
+      activeAdminTab: 'products',
+      lastOrderTimestamp: 0
     };
 
     const el = {
@@ -1083,6 +1117,8 @@
       categoryFilters: document.getElementById('category-filters'),
       resultsCount: document.getElementById('results-count'),
       productsGrid: document.getElementById('products-grid'),
+      loadMoreWrap: document.getElementById('load-more-wrap'),
+      loadMoreBtn: document.getElementById('load-more-btn'),
       emptyState: document.getElementById('empty-state'),
       resetFiltersBtn: document.getElementById('reset-filters-btn'),
       faqList: document.getElementById('faq-list'),
@@ -1165,6 +1201,7 @@
       adminTabProducts: document.getElementById('admin-tab-products'),
       adminTabOrders: document.getElementById('admin-tab-orders'),
       adminOrdersCount: document.getElementById('admin-orders-count'),
+      ordersStatusFilter: document.getElementById('orders-status-filter'),
       refreshOrdersBtn: document.getElementById('refresh-orders-btn'),
       adminOrdersList: document.getElementById('admin-orders-list')
     };
@@ -1217,6 +1254,43 @@
       }, 2200);
     }
 
+    // Comprime y redimensiona imágenes en el navegador antes de subirlas (ahorra >90% de peso)
+    function compressImageToBlob(file, maxWidth = 900, quality = 0.82) {
+      return new Promise((resolve) => {
+        if (!file || !file.type.startsWith('image/')) {
+          resolve({ blob: file, ext: 'jpg', isDataUrl: false });
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            canvas.toBlob((blob) => {
+              if (blob) {
+                resolve({ blob, ext: 'webp', dataUrl: canvas.toDataURL('image/webp', quality) });
+              } else {
+                canvas.toBlob((jpgBlob) => {
+                  resolve({ blob: jpgBlob || file, ext: 'jpg', dataUrl: canvas.toDataURL('image/jpeg', quality) });
+                }, 'image/jpeg', quality);
+              }
+            }, 'image/webp', quality);
+          };
+          img.onerror = () => resolve({ blob: file, ext: 'jpg', dataUrl: ev.target.result });
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     function loadCart() {
       try {
         const saved = localStorage.getItem(STORAGE_CART_KEY);
@@ -1248,18 +1322,82 @@
       };
     }
 
+    async function fetchProductsPage(reset = true) {
+      if (state.isLoadingProducts) return;
+      state.isLoadingProducts = true;
+
+      if (reset) {
+        state.currentPage = 0;
+        state.products = [];
+      }
+
+      if (supabaseClient) {
+        try {
+          const from = state.currentPage * PAGE_SIZE;
+          const to = from + PAGE_SIZE - 1;
+          let query = supabaseClient
+            .from('productos')
+            .select('*', { count: 'exact' })
+            .order('id', { ascending: false })
+            .range(from, to);
+
+          if (state.activeCategory !== 'Todos') {
+            query = query.eq('categoria', state.activeCategory);
+          }
+
+          const q = state.searchQuery.trim();
+          if (q) {
+            const safeQ = q.replace(/[%_,()]/g, ' ').trim();
+            if (safeQ) {
+              query = query.or(`nombre.ilike.%${safeQ}%,descripcion.ilike.%${safeQ}%`);
+            }
+          }
+
+          const { data, count, error } = await query;
+          if (error) throw error;
+
+          const fetched = (data || []).map(normalizeProduct);
+          state.products = reset ? fetched : [...state.products, ...fetched];
+          state.totalProductsCount = count ?? state.products.length;
+          state.hasMoreProducts = state.products.length < state.totalProductsCount;
+          state.currentPage += 1;
+        } catch (err) {
+          showToast('Error al cargar productos');
+        } finally {
+          state.isLoadingProducts = false;
+        }
+      } else {
+        const allDemo = getDemoProductsAll();
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = allDemo.filter((p) => {
+          const matchesCat = state.activeCategory === 'Todos' || p.categoria === state.activeCategory;
+          const matchesSearch = !q || p.nombre.toLowerCase().includes(q) || p.descripcion.toLowerCase().includes(q);
+          return matchesCat && matchesSearch;
+        });
+        const from = state.currentPage * PAGE_SIZE;
+        const slice = filtered.slice(from, from + PAGE_SIZE);
+        state.products = reset ? slice : [...state.products, ...slice];
+        state.totalProductsCount = filtered.length;
+        state.hasMoreProducts = state.products.length < filtered.length;
+        state.currentPage += 1;
+        state.isLoadingProducts = false;
+      }
+
+      initDefaultVariants();
+      renderProducts();
+      renderAdminProducts();
+    }
+
     async function loadStoreData() {
       if (supabaseClient) {
         el.dbStatusPill.textContent = 'En línea';
         el.dbStatusPill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
         try {
-          const [prodRes, cfgRes] = await Promise.all([
-            supabaseClient.from('productos').select('*').order('id', { ascending: true }),
-            supabaseClient.from('configuracion').select('*').eq('id', 1).maybeSingle()
+          const [cfgRes, catsRes, offersRes] = await Promise.all([
+            supabaseClient.from('configuracion').select('*').eq('id', 1).maybeSingle(),
+            supabaseClient.from('productos').select('categoria'),
+            supabaseClient.from('productos').select('*').eq('oferta', true).order('id', { ascending: false }).limit(15)
           ]);
-
-          if (prodRes.error) throw prodRes.error;
-          state.products = (prodRes.data || []).map(normalizeProduct);
 
           if (!cfgRes.error && cfgRes.data) {
             if (cfgRes.data.tasa_bcv !== null && cfgRes.data.tasa_bcv !== undefined) {
@@ -1269,6 +1407,20 @@
               state.logoUrl = cfgRes.data.logo_url;
             }
           }
+
+          if (!catsRes.error && Array.isArray(catsRes.data)) {
+            const counts = {};
+            catsRes.data.forEach((r) => {
+              const c = r.categoria || 'General';
+              counts[c] = (counts[c] || 0) + 1;
+            });
+            state.categoryCounts = counts;
+            state.categories = Object.keys(counts);
+          }
+
+          if (!offersRes.error && Array.isArray(offersRes.data)) {
+            state.offerProducts = offersRes.data.map(normalizeProduct);
+          }
         } catch (err) {
           showToast('Error al conectar con Supabase; usando respaldo local');
           loadDemoData();
@@ -1277,14 +1429,12 @@
         loadDemoData();
       }
 
-      initDefaultVariants();
       renderHeaderRates();
       renderCategories();
       renderCategoryCards();
       renderOffersCarousel();
-      renderProducts();
+      await fetchProductsPage(true);
       renderCart();
-      renderAdminProducts();
       loadAdminOrders();
     }
 
@@ -1307,11 +1457,15 @@
     async function loadAdminOrders() {
       if (supabaseClient && state.adminUser) {
         try {
-          const { data, error } = await supabaseClient
+          let q = supabaseClient
             .from('pedidos')
             .select('*')
             .order('created_at', { ascending: false })
             .limit(50);
+          if (state.ordersFilter && state.ordersFilter !== 'Todos') {
+            q = q.eq('estado', state.ordersFilter);
+          }
+          const { data, error } = await q;
           if (!error && Array.isArray(data)) {
             state.orders = data;
             renderAdminOrders();
@@ -1417,21 +1571,34 @@
       }).join('');
     }
 
+    function getDemoProductsAll() {
+      try {
+        const savedProds = localStorage.getItem(STORAGE_DEMO_PRODUCTS_KEY);
+        return savedProds
+          ? JSON.parse(savedProds).map(normalizeProduct)
+          : CONFIG_TIENDA.productos.map(normalizeProduct);
+      } catch (e) {
+        return CONFIG_TIENDA.productos.map(normalizeProduct);
+      }
+    }
+
     function loadDemoData() {
       el.dbStatusPill.textContent = 'Modo Demo';
       el.dbStatusPill.className = 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-200/70 text-slate-600';
+      const allDemo = getDemoProductsAll();
+      const counts = {};
+      allDemo.forEach((p) => {
+        counts[p.categoria] = (counts[p.categoria] || 0) + 1;
+      });
+      state.categoryCounts = counts;
+      state.categories = Object.keys(counts);
+      state.offerProducts = allDemo.filter((p) => p.oferta).slice(0, 15);
       try {
-        const savedProds = localStorage.getItem(STORAGE_DEMO_PRODUCTS_KEY);
         const savedBcv = localStorage.getItem(STORAGE_DEMO_BCV_KEY);
-        state.products = savedProds
-          ? JSON.parse(savedProds).map(normalizeProduct)
-          : CONFIG_TIENDA.productos.map(normalizeProduct);
         if (savedBcv !== null) state.tasaBCV = Number(savedBcv);
         const savedLogo = localStorage.getItem(STORAGE_DEMO_LOGO_KEY);
         if (savedLogo !== null) state.logoUrl = savedLogo;
-      } catch (e) {
-        state.products = CONFIG_TIENDA.productos.map(normalizeProduct);
-      }
+      } catch (e) {}
     }
 
     function saveDemoData() {
@@ -1492,9 +1659,9 @@
     }
 
     function renderCategoryCards() {
-      const cats = [...new Set(state.products.map((p) => p.categoria))];
+      const cats = state.categories.length ? state.categories : [...new Set(state.products.map((p) => p.categoria))];
       el.categoryCards.innerHTML = cats.map((cat) => {
-        const count = state.products.filter((p) => p.categoria === cat).length;
+        const count = state.categoryCounts[cat] ?? state.products.filter((p) => p.categoria === cat).length;
         return `
           <button
             type="button"
@@ -1514,7 +1681,7 @@
     }
 
     function renderOffersCarousel() {
-      const offers = state.products.filter((p) => p.oferta);
+      const offers = state.offerProducts;
       if (offers.length === 0) {
         el.ofertasSection.classList.add('hidden');
         return;
@@ -1570,7 +1737,8 @@
     }
 
     function renderCategories() {
-      const uniqueCategories = ['Todos', ...new Set(state.products.map((p) => p.categoria))];
+      const baseCats = state.categories.length ? state.categories : [...new Set(state.products.map((p) => p.categoria))];
+      const uniqueCategories = ['Todos', ...baseCats];
       if (!uniqueCategories.includes(state.activeCategory)) {
         state.activeCategory = 'Todos';
       }
@@ -1591,7 +1759,7 @@
         `;
       }).join('');
 
-      const catsOnly = [...new Set(state.products.map((p) => p.categoria))];
+      const catsOnly = baseCats;
       el.categorySuggestions.innerHTML = catsOnly
         .map((c) => `<option value="${escapeHTML(c)}"></option>`)
         .join('');
@@ -1607,12 +1775,15 @@
     }
 
     function renderProducts() {
-      const filtered = getFilteredProducts();
+      const filtered = state.products;
+      const total = state.totalProductsCount || filtered.length;
       const showBs = Number(state.tasaBCV) > 0;
 
-      el.resultsCount.textContent = filtered.length === 1
+      el.resultsCount.textContent = total === 1
         ? '1 producto disponible'
-        : `${filtered.length} productos disponibles`;
+        : `Mostrando ${filtered.length} de ${total} productos`;
+
+      el.loadMoreWrap.classList.toggle('hidden', !state.hasMoreProducts);
 
       if (filtered.length === 0) {
         el.productsGrid.classList.add('hidden');
@@ -1753,7 +1924,7 @@
     }
 
     function addToCart(productId, btnElement) {
-      const product = state.products.find((p) => p.id === productId);
+      const product = state.products.find((p) => p.id === productId) || state.offerProducts.find((p) => p.id === productId);
       if (!product) return;
 
       const variante = state.selectedVariants[productId] || '';
@@ -1921,7 +2092,8 @@
     async function saveOrderRecord(orderData) {
       if (supabaseClient) {
         try {
-          await supabaseClient.from('pedidos').insert([orderData]);
+          const { error } = await supabaseClient.from('pedidos').insert([orderData]);
+          if (error) throw error;
           return;
         } catch (e) {
           // Respaldo local si la tabla pedidos aún no existe
@@ -1936,6 +2108,12 @@
 
     async function sendWhatsAppOrder() {
       if (state.cart.length === 0) return;
+
+      const now = Date.now();
+      if (now - state.lastOrderTimestamp < 10000) {
+        showToast('Espera unos segundos antes de enviar otro pedido');
+        return;
+      }
 
       const nombre = el.customerName.value.trim();
       if (!nombre) {
@@ -1973,6 +2151,7 @@
         estado: 'Pendiente'
       };
 
+      state.lastOrderTimestamp = now;
       await saveOrderRecord(orderRecord);
 
       const lineasProductos = state.cart.map((item) => {
@@ -2149,15 +2328,15 @@ const url = esMovil
       if (!file) return;
       el.uploadStatus.classList.remove('hidden');
 
+      const compressed = await compressImageToBlob(file, 900, 0.82);
       if (supabaseClient && state.adminUser) {
         el.uploadLabel.textContent = 'Subiendo...';
-        el.uploadStatus.textContent = 'Subiendo imagen a Supabase Storage...';
+        el.uploadStatus.textContent = 'Optimizando y subiendo imagen...';
         try {
-          const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-          const filePath = `prod_${Date.now()}.${ext}`;
+          const filePath = `prod_${Date.now()}.${compressed.ext}`;
           const { error: uploadErr } = await supabaseClient.storage
             .from('productos')
-            .upload(filePath, file, { upsert: true });
+            .upload(filePath, compressed.blob, { upsert: true, contentType: compressed.blob.type || 'image/webp' });
 
           if (uploadErr) throw uploadErr;
 
@@ -2202,7 +2381,7 @@ const url = esMovil
         if (!btn) return;
         state.activeCategory = btn.dataset.jumpCategory;
         renderCategories();
-        renderProducts();
+        fetchProductsPage(true);
         document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
       });
 
@@ -2212,18 +2391,20 @@ const url = esMovil
         if (addBtn) addToCart(Number(addBtn.dataset.addId), addBtn);
       });
 
-      // Buscador
+      // Buscador con debounce (300ms) para no saturar la base de datos
+      let searchTimer = null;
       el.searchInput.addEventListener('input', (e) => {
         state.searchQuery = e.target.value;
         el.clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
-        renderProducts();
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => fetchProductsPage(true), 300);
       });
 
       el.clearSearchBtn.addEventListener('click', () => {
         state.searchQuery = '';
         el.searchInput.value = '';
         el.clearSearchBtn.classList.add('hidden');
-        renderProducts();
+        fetchProductsPage(true);
       });
 
       el.categoryFilters.addEventListener('click', (e) => {
@@ -2231,7 +2412,7 @@ const url = esMovil
         if (!btn) return;
         state.activeCategory = btn.dataset.category;
         renderCategories();
-        renderProducts();
+        fetchProductsPage(true);
       });
 
       el.resetFiltersBtn.addEventListener('click', () => {
@@ -2240,8 +2421,10 @@ const url = esMovil
         el.searchInput.value = '';
         el.clearSearchBtn.classList.add('hidden');
         renderCategories();
-        renderProducts();
+        fetchProductsPage(true);
       });
+
+      el.loadMoreBtn.addEventListener('click', () => fetchProductsPage(false));
 
       el.productsGrid.addEventListener('click', (e) => {
         const variantBtn = e.target.closest('.variant-btn');
@@ -2295,6 +2478,10 @@ const url = esMovil
       el.tabProductsBtn.addEventListener('click', () => switchAdminTab('products'));
       el.tabOrdersBtn.addEventListener('click', () => switchAdminTab('orders'));
       el.refreshOrdersBtn.addEventListener('click', loadAdminOrders);
+      el.ordersStatusFilter.addEventListener('change', (e) => {
+        state.ordersFilter = e.target.value;
+        loadAdminOrders();
+      });
       el.adminOrdersList.addEventListener('change', (e) => {
         const sel = e.target.closest('.order-status-select');
         if (sel) updateOrderStatus(sel.dataset.orderId, sel.value);
@@ -2362,15 +2549,15 @@ const url = esMovil
       el.adminLogoFile.addEventListener('change', async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
+        const compressed = await compressImageToBlob(file, 400, 0.85);
         if (supabaseClient && state.adminUser) {
           el.uploadLogoLabel.textContent = 'Subiendo...';
-          el.uploadLogoStatus.textContent = 'Subiendo logo a Supabase...';
+          el.uploadLogoStatus.textContent = 'Optimizando y subiendo logo...';
           try {
-            const ext = (file.name.split('.').pop() || 'png').toLowerCase();
-            const filePath = `logo_tienda_${Date.now()}.${ext}`;
+            const filePath = `logo_tienda_${Date.now()}.${compressed.ext}`;
             const { error: upErr } = await supabaseClient.storage
               .from('productos')
-              .upload(filePath, file, { upsert: true });
+              .upload(filePath, compressed.blob, { upsert: true, contentType: compressed.blob.type || 'image/webp' });
             if (upErr) throw upErr;
             const { data: pubData } = supabaseClient.storage.from('productos').getPublicUrl(filePath);
             el.adminLogoUrl.value = pubData.publicUrl;
