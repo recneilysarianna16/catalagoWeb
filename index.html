@@ -8,10 +8,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
   <style>
     :root {
-      --brand-color: #0f766e;
-      --brand-hover: #0d645d;
-      --brand-soft: rgba(15, 118, 110, 0.1);
-      --brand-border: rgba(15, 118, 110, 0.3);
+      --brand-color: #BE185D;
+      --brand-hover: #a2144f;
+      --brand-soft: rgba(190, 24, 93, 0.12);
+      --brand-border: rgba(190, 24, 93, 0.35);
     }
 
     body {
@@ -79,7 +79,8 @@
     <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md text-white border-b border-white/10 shadow-sm">
       <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
         <a href="#inicio" class="min-w-0 flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-xl bg-brand text-white flex items-center justify-center font-black text-sm shrink-0 shadow">
+          <span class="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center font-black text-sm shrink-0 shadow overflow-hidden">
+            <img id="store-logo-img" src="" alt="Logo" class="hidden w-full h-full object-cover" />
             <span id="store-logo-letter">A</span>
           </span>
           <div class="min-w-0">
@@ -555,6 +556,40 @@
           </form>
         </section>
 
+        <!-- 1b. Logo de la tienda -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Logo de la tienda</h3>
+          <form id="logo-form" class="space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl bg-brand text-white flex items-center justify-center font-black text-lg shrink-0 overflow-hidden border border-slate-200">
+                <img id="admin-logo-preview" src="" alt="Vista previa logo" class="hidden w-full h-full object-cover" />
+                <span id="admin-logo-letter">A</span>
+              </div>
+              <div class="flex-1 flex flex-col sm:flex-row gap-2">
+                <input
+                  id="admin-logo-url"
+                  type="text"
+                  placeholder="Pega enlace del logo o sube una imagen..."
+                  class="flex-1 px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+                />
+                <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition shrink-0">
+                  <span id="upload-logo-label">Subir logo</span>
+                  <input id="admin-logo-file" type="file" accept="image/*" class="sr-only" />
+                </label>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <p id="upload-logo-status" class="text-xs text-slate-500"></p>
+              <button
+                type="submit"
+                class="px-5 py-2 rounded-xl bg-brand text-white text-xs sm:text-sm font-bold transition shrink-0"
+              >
+                Guardar logo
+              </button>
+            </div>
+          </form>
+        </section>
+
         <!-- 2. Formulario Crear / Editar Producto -->
         <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
           <div class="flex items-center justify-between gap-2 mb-4">
@@ -867,6 +902,7 @@
     // =========================================================================
     const CONFIG_TIENDA = {
       nombreTienda: 'Ari Fashion',
+      logoUrl: '',                  // Enlace de tu logo (o súbelo desde #admin -> Subir logo)
       heroTitulo: 'Descubre tu estilo único',
       eslogan: 'Básicos esenciales y accesorios con estilo contemporáneo. Calidad y comodidad en cada prenda.',
       whatsapp: '584168580493',     // Tu WhatsApp internacional sin '+' ni espacios
@@ -989,6 +1025,7 @@
     const STORAGE_CART_KEY = 'catalogo_whatsapp_carrito_v1';
     const STORAGE_DEMO_PRODUCTS_KEY = 'catalogo_demo_productos_v2';
     const STORAGE_DEMO_BCV_KEY = 'catalogo_demo_bcv_v1';
+    const STORAGE_DEMO_LOGO_KEY = 'catalogo_demo_logo_v1';
     const STORAGE_DEMO_ORDERS_KEY = 'catalogo_demo_pedidos_v1';
 
     let supabaseClient = null;
@@ -1009,6 +1046,7 @@
     const state = {
       products: [],
       tasaBCV: Number(CONFIG_TIENDA.tasaBCV) || 0,
+      logoUrl: CONFIG_TIENDA.logoUrl || '',
       searchQuery: '',
       activeCategory: 'Todos',
       selectedVariants: {},
@@ -1022,6 +1060,7 @@
     const el = {
       storeView: document.getElementById('store-view'),
       adminView: document.getElementById('admin-view'),
+      storeLogoImg: document.getElementById('store-logo-img'),
       storeLogoLetter: document.getElementById('store-logo-letter'),
       storeName: document.getElementById('store-name'),
       heroTitle: document.getElementById('hero-title'),
@@ -1096,6 +1135,13 @@
       demoBanner: document.getElementById('demo-banner'),
       bcvForm: document.getElementById('bcv-form'),
       adminBcvInput: document.getElementById('admin-bcv-input'),
+      logoForm: document.getElementById('logo-form'),
+      adminLogoPreview: document.getElementById('admin-logo-preview'),
+      adminLogoLetter: document.getElementById('admin-logo-letter'),
+      adminLogoUrl: document.getElementById('admin-logo-url'),
+      adminLogoFile: document.getElementById('admin-logo-file'),
+      uploadLogoLabel: document.getElementById('upload-logo-label'),
+      uploadLogoStatus: document.getElementById('upload-logo-status'),
       productFormTitle: document.getElementById('product-form-title'),
       cancelEditBtn: document.getElementById('cancel-edit-btn'),
       productForm: document.getElementById('product-form'),
@@ -1209,14 +1255,19 @@
         try {
           const [prodRes, cfgRes] = await Promise.all([
             supabaseClient.from('productos').select('*').order('id', { ascending: true }),
-            supabaseClient.from('configuracion').select('tasa_bcv').eq('id', 1).maybeSingle()
+            supabaseClient.from('configuracion').select('*').eq('id', 1).maybeSingle()
           ]);
 
           if (prodRes.error) throw prodRes.error;
           state.products = (prodRes.data || []).map(normalizeProduct);
 
-          if (!cfgRes.error && cfgRes.data && cfgRes.data.tasa_bcv !== null) {
-            state.tasaBCV = Number(cfgRes.data.tasa_bcv);
+          if (!cfgRes.error && cfgRes.data) {
+            if (cfgRes.data.tasa_bcv !== null && cfgRes.data.tasa_bcv !== undefined) {
+              state.tasaBCV = Number(cfgRes.data.tasa_bcv);
+            }
+            if (cfgRes.data.logo_url) {
+              state.logoUrl = cfgRes.data.logo_url;
+            }
           }
         } catch (err) {
           showToast('Error al conectar con Supabase; usando respaldo local');
@@ -1376,6 +1427,8 @@
           ? JSON.parse(savedProds).map(normalizeProduct)
           : CONFIG_TIENDA.productos.map(normalizeProduct);
         if (savedBcv !== null) state.tasaBCV = Number(savedBcv);
+        const savedLogo = localStorage.getItem(STORAGE_DEMO_LOGO_KEY);
+        if (savedLogo !== null) state.logoUrl = savedLogo;
       } catch (e) {
         state.products = CONFIG_TIENDA.productos.map(normalizeProduct);
       }
@@ -1396,7 +1449,36 @@
       });
     }
 
+    function renderStoreLogo() {
+      const initial = (CONFIG_TIENDA.nombreTienda || 'T').charAt(0).toUpperCase();
+      el.storeLogoLetter.textContent = initial;
+      el.adminLogoLetter.textContent = initial;
+      const url = (state.logoUrl || '').trim();
+      el.adminLogoUrl.value = url;
+
+      if (url) {
+        el.storeLogoImg.src = url;
+        el.storeLogoImg.alt = CONFIG_TIENDA.nombreTienda;
+        el.storeLogoImg.classList.remove('hidden');
+        el.storeLogoLetter.classList.add('hidden');
+        el.storeLogoImg.onerror = () => {
+          el.storeLogoImg.classList.add('hidden');
+          el.storeLogoLetter.classList.remove('hidden');
+        };
+
+        el.adminLogoPreview.src = url;
+        el.adminLogoPreview.classList.remove('hidden');
+        el.adminLogoLetter.classList.add('hidden');
+      } else {
+        el.storeLogoImg.classList.add('hidden');
+        el.storeLogoLetter.classList.remove('hidden');
+        el.adminLogoPreview.classList.add('hidden');
+        el.adminLogoLetter.classList.remove('hidden');
+      }
+    }
+
     function renderHeaderRates() {
+      renderStoreLogo();
       if (Number(state.tasaBCV) > 0) {
         el.bcvBadge.classList.remove('hidden');
         el.bcvRateText.textContent = `Bs. ${Number(state.tasaBCV).toLocaleString('es-VE', {
@@ -2274,6 +2356,66 @@ const url = esMovil
           saveDemoData();
           renderHeaderRates();
           showToast('Tasa BCV actualizada (Modo Demo)');
+        }
+      });
+
+      el.adminLogoFile.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (supabaseClient && state.adminUser) {
+          el.uploadLogoLabel.textContent = 'Subiendo...';
+          el.uploadLogoStatus.textContent = 'Subiendo logo a Supabase...';
+          try {
+            const ext = (file.name.split('.').pop() || 'png').toLowerCase();
+            const filePath = `logo_tienda_${Date.now()}.${ext}`;
+            const { error: upErr } = await supabaseClient.storage
+              .from('productos')
+              .upload(filePath, file, { upsert: true });
+            if (upErr) throw upErr;
+            const { data: pubData } = supabaseClient.storage.from('productos').getPublicUrl(filePath);
+            el.adminLogoUrl.value = pubData.publicUrl;
+            state.logoUrl = pubData.publicUrl;
+            renderStoreLogo();
+            el.uploadLogoStatus.textContent = 'Logo subido. Pulsa "Guardar logo" para confirmar.';
+          } catch (err) {
+            el.uploadLogoStatus.textContent = `Error al subir: ${err.message}`;
+          } finally {
+            el.uploadLogoLabel.textContent = 'Subir logo';
+          }
+        } else {
+          const reader = new FileReader();
+          reader.onload = () => {
+            el.adminLogoUrl.value = reader.result;
+            state.logoUrl = reader.result;
+            renderStoreLogo();
+            el.uploadLogoStatus.textContent = 'Vista previa cargada. Pulsa "Guardar logo".';
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      el.logoForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const newLogoUrl = el.adminLogoUrl.value.trim();
+        if (supabaseClient && state.adminUser) {
+          try {
+            const { error } = await supabaseClient
+              .from('configuracion')
+              .upsert({ id: 1, tasa_bcv: state.tasaBCV, logo_url: newLogoUrl });
+            if (error) throw error;
+            state.logoUrl = newLogoUrl;
+            renderStoreLogo();
+            showToast('Logo guardado en Supabase');
+          } catch (err) {
+            showToast(`Error: ${err.message}`);
+          }
+        } else {
+          state.logoUrl = newLogoUrl;
+          try {
+            localStorage.setItem(STORAGE_DEMO_LOGO_KEY, newLogoUrl);
+          } catch (err) {}
+          renderStoreLogo();
+          showToast('Logo guardado (Modo Demo)');
         }
       });
 
