@@ -4,7 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Catálogo Web — Tienda Online</title>
+  <meta name="theme-color" content="#BE185D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    if (typeof window.tailwind === 'undefined') {
+      document.documentElement.classList.add('no-tailwind');
+    }
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
   <style>
     :root {
@@ -67,6 +74,121 @@
     .animate-pop {
       animation: pop 0.25s ease-out;
     }
+
+    /* Respaldo visual sin internet cuando Tailwind CDN no está disponible (ej. file:///) */
+    .no-tailwind *, .no-tailwind *::before, .no-tailwind *::after { box-sizing: border-box; }
+    .no-tailwind body { margin: 0; background: #f8fafc; color: #1e293b; line-height: 1.5; }
+    .no-tailwind .hidden { display: none !important; }
+    .no-tailwind .block { display: block; }
+    .no-tailwind .inline-block { display: inline-block; }
+    .no-tailwind .flex { display: flex; }
+    .no-tailwind .inline-flex { display: inline-flex; }
+    .no-tailwind .grid { display: grid; }
+    .no-tailwind .flex-col { flex-direction: column; }
+    .no-tailwind .flex-wrap { flex-wrap: wrap; }
+    .no-tailwind .flex-1 { flex: 1 1 0%; }
+    .no-tailwind .shrink-0 { flex-shrink: 0; }
+    .no-tailwind .items-center { align-items: center; }
+    .no-tailwind .items-start { align-items: flex-start; }
+    .no-tailwind .items-baseline { align-items: baseline; }
+    .no-tailwind .justify-between { justify-content: space-between; }
+    .no-tailwind .justify-center { justify-content: center; }
+    .no-tailwind .gap-1\.5 { gap: 0.375rem; }
+    .no-tailwind .gap-2 { gap: 0.5rem; }
+    .no-tailwind .gap-3 { gap: 0.75rem; }
+    .no-tailwind .gap-4 { gap: 1rem; }
+    .no-tailwind .gap-6 { gap: 1.5rem; }
+    .no-tailwind .max-w-5xl { max-width: 64rem; margin-left: auto; margin-right: auto; }
+    .no-tailwind .max-w-md { max-width: 28rem; width: 100%; }
+    .no-tailwind .w-full { width: 100%; }
+    .no-tailwind .h-full { height: 100%; }
+    .no-tailwind .w-9 { width: 2.25rem; }
+    .no-tailwind .h-9 { height: 2.25rem; }
+    .no-tailwind .w-5 { width: 1.25rem; }
+    .no-tailwind .h-5 { height: 1.25rem; }
+    .no-tailwind .w-72 { width: 18rem; }
+    .no-tailwind .p-2 { padding: 0.5rem; }
+    .no-tailwind .p-4 { padding: 1rem; }
+    .no-tailwind .p-5 { padding: 1.25rem; }
+    .no-tailwind .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .no-tailwind .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .no-tailwind .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .no-tailwind .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .no-tailwind .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .no-tailwind .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+    .no-tailwind .py-12 { padding-top: 3rem; padding-bottom: 3rem; }
+    .no-tailwind .mt-1 { margin-top: 0.25rem; }
+    .no-tailwind .mt-2 { margin-top: 0.5rem; }
+    .no-tailwind .mt-3 { margin-top: 0.75rem; }
+    .no-tailwind .mt-4 { margin-top: 1rem; }
+    .no-tailwind .mt-6 { margin-top: 1.5rem; }
+    .no-tailwind .mb-3 { margin-bottom: 0.75rem; }
+    .no-tailwind .mb-4 { margin-bottom: 1rem; }
+    .no-tailwind .rounded-xl { border-radius: 0.75rem; }
+    .no-tailwind .rounded-2xl { border-radius: 1rem; }
+    .no-tailwind .rounded-full { border-radius: 9999px; }
+    .no-tailwind .border { border: 1px solid #e2e8f0; }
+    .no-tailwind .bg-white { background-color: #ffffff; }
+    .no-tailwind .bg-slate-900\/95 { background-color: #0f172a; }
+    .no-tailwind .bg-slate-900 { background-color: #0f172a; }
+    .no-tailwind .bg-slate-100 { background-color: #f1f5f9; }
+    .no-tailwind .text-white { color: #ffffff; }
+    .no-tailwind .text-slate-900 { color: #0f172a; }
+    .no-tailwind .text-slate-700 { color: #334155; }
+    .no-tailwind .text-slate-600 { color: #475569; }
+    .no-tailwind .text-slate-500 { color: #64748b; }
+    .no-tailwind .text-slate-300 { color: #cbd5e1; }
+    .no-tailwind .text-emerald-600 { color: #059669; }
+    .no-tailwind .text-emerald-400 { color: #34d399; }
+    .no-tailwind .font-bold { font-weight: 700; }
+    .no-tailwind .font-extrabold { font-weight: 800; }
+    .no-tailwind .font-semibold { font-weight: 600; }
+    .no-tailwind .text-xs { font-size: 0.75rem; }
+    .no-tailwind .text-sm { font-size: 0.875rem; }
+    .no-tailwind .text-base { font-size: 1rem; }
+    .no-tailwind .text-lg { font-size: 1.125rem; }
+    .no-tailwind .text-3xl { font-size: 1.875rem; }
+    .no-tailwind .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .no-tailwind .overflow-hidden { overflow: hidden; }
+    .no-tailwind .overflow-x-auto { overflow-x: auto; }
+    .no-tailwind .overflow-y-auto { overflow-y: auto; }
+    .no-tailwind .object-cover { object-fit: cover; }
+    .no-tailwind .sticky { position: sticky; top: 0; z-index: 30; }
+    .no-tailwind .fixed { position: fixed; }
+    .no-tailwind .inset-0 { inset: 0; }
+    .no-tailwind .relative { position: relative; }
+    .no-tailwind .absolute { position: absolute; }
+    .no-tailwind .z-40 { z-index: 40; }
+    .no-tailwind .z-50 { z-index: 50; }
+    .no-tailwind .bottom-5 { bottom: 1.25rem; }
+    .no-tailwind .right-4 { right: 1rem; }
+    .no-tailwind header a { color: inherit; text-decoration: none; }
+    .no-tailwind button { cursor: pointer; font-family: inherit; }
+    .no-tailwind input, .no-tailwind select, .no-tailwind textarea {
+      font-family: inherit; border: 1px solid #cbd5e1; border-radius: 0.75rem; padding: 0.5rem 0.75rem; background: #fff;
+    }
+    .no-tailwind #products-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem;
+    }
+    .no-tailwind #category-cards {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem;
+    }
+    .no-tailwind #offers-carousel { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 0.5rem; }
+    .no-tailwind #products-grid img, .no-tailwind #offers-carousel img {
+      width: 100%; height: 210px; object-fit: cover; display: block; background: #f1f5f9;
+    }
+    .no-tailwind #cart-modal {
+      position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, 0.6);
+      display: flex; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .no-tailwind #cart-modal > div {
+      background: #fff; border-radius: 1.25rem; max-width: 30rem; width: 100%; max-height: 90vh; overflow-y: auto; padding: 1.25rem;
+    }
+    .no-tailwind #floating-cart-btn {
+      position: fixed; bottom: 1.25rem; right: 1rem; z-index: 40;
+      padding: 0.75rem 1.15rem; border-radius: 9999px; color: #fff; border: none; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .no-tailwind footer { background: #0f172a; color: #cbd5e1; padding: 2.5rem 1rem; margin-top: 3rem; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
@@ -1061,6 +1183,8 @@
     const STORAGE_DEMO_BCV_KEY = 'catalogo_demo_bcv_v1';
     const STORAGE_DEMO_LOGO_KEY = 'catalogo_demo_logo_v1';
     const STORAGE_DEMO_ORDERS_KEY = 'catalogo_demo_pedidos_v1';
+    const STORAGE_OFFLINE_CACHE_KEY = 'catalogo_offline_cache_v1';
+    const STORAGE_OFFLINE_QUEUE_KEY = 'catalogo_cola_pedidos_v1';
 
     let supabaseClient = null;
     const isSupabaseConfigured = Boolean(
@@ -1098,7 +1222,9 @@
       orders: [],
       ordersFilter: 'Todos',
       activeAdminTab: 'products',
-      lastOrderTimestamp: 0
+      lastOrderTimestamp: 0,
+      isOfflineMode: false,
+      offlineProducts: []
     };
 
     const el = {
@@ -1333,6 +1459,95 @@
       };
     }
 
+    function saveOfflineSnapshot(partial = {}) {
+      try {
+        const prev = JSON.parse(localStorage.getItem(STORAGE_OFFLINE_CACHE_KEY) || '{}');
+        const merged = {
+          ...prev,
+          savedAt: new Date().toISOString(),
+          tasaBCV: state.tasaBCV,
+          logoUrl: state.logoUrl,
+          categories: state.categories,
+          categoryCounts: state.categoryCounts,
+          offerProducts: state.offerProducts,
+          ...partial
+        };
+        localStorage.setItem(STORAGE_OFFLINE_CACHE_KEY, JSON.stringify(merged));
+      } catch (e) {}
+    }
+
+    function loadOfflineSnapshot() {
+      state.isOfflineMode = true;
+      let cached = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_OFFLINE_CACHE_KEY);
+        if (raw) cached = JSON.parse(raw);
+      } catch (e) {}
+
+      if (cached && Array.isArray(cached.products) && cached.products.length > 0) {
+        state.offlineProducts = cached.products.map(normalizeProduct);
+        state.categories = Array.isArray(cached.categories) ? cached.categories : [];
+        state.categoryCounts = cached.categoryCounts || {};
+        state.offerProducts = Array.isArray(cached.offerProducts) ? cached.offerProducts.map(normalizeProduct) : [];
+        if (Number(cached.tasaBCV) > 0) state.tasaBCV = Number(cached.tasaBCV);
+        if (cached.logoUrl) state.logoUrl = cached.logoUrl;
+        el.dbStatusPill.textContent = 'Sin conexión (catálogo guardado)';
+        el.dbStatusPill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        return true;
+      }
+
+      loadDemoData();
+      state.offlineProducts = getDemoProductsAll();
+      if (!navigator.onLine) {
+        el.dbStatusPill.textContent = 'Sin conexión (catálogo base)';
+        el.dbStatusPill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      }
+      return false;
+    }
+
+    async function refreshOfflineCatalogBackup() {
+      if (!supabaseClient || !navigator.onLine) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from('productos')
+          .select('id,nombre,precio_usd,categoria,descripcion,imagen,tallas,oferta')
+          .order('id', { ascending: false })
+          .limit(1000);
+        if (!error && Array.isArray(data)) {
+          saveOfflineSnapshot({ products: data.map(normalizeProduct) });
+        }
+      } catch (e) {}
+    }
+
+    async function syncOfflineOrders() {
+      if (!supabaseClient || !navigator.onLine) return;
+      let queue = [];
+      try {
+        queue = JSON.parse(localStorage.getItem(STORAGE_OFFLINE_QUEUE_KEY) || '[]');
+      } catch (e) {
+        queue = [];
+      }
+      if (!Array.isArray(queue) || queue.length === 0) return;
+
+      const remaining = [];
+      let syncedCount = 0;
+      for (const item of queue) {
+        try {
+          const { error } = await supabaseClient.from('pedidos').insert([item]);
+          if (error) throw error;
+          syncedCount += 1;
+        } catch (e) {
+          remaining.push(item);
+        }
+      }
+      try {
+        localStorage.setItem(STORAGE_OFFLINE_QUEUE_KEY, JSON.stringify(remaining));
+      } catch (e) {}
+      if (syncedCount > 0) {
+        showToast(`${syncedCount} pedido(s) offline sincronizado(s) con la nube`);
+      }
+    }
+
     async function fetchProductsPage(reset = true) {
       if (state.isLoadingProducts) return;
       state.isLoadingProducts = true;
@@ -1342,7 +1557,7 @@
         state.products = [];
       }
 
-      if (supabaseClient) {
+      if (supabaseClient && navigator.onLine && !state.isOfflineMode) {
         try {
           const from = state.currentPage * PAGE_SIZE;
           const to = from + PAGE_SIZE - 1;
@@ -1373,12 +1588,25 @@
           state.hasMoreProducts = state.products.length < state.totalProductsCount;
           state.currentPage += 1;
         } catch (err) {
-          showToast('Error al cargar productos');
+          loadOfflineSnapshot();
+          const allLocal = state.offlineProducts;
+          const q = state.searchQuery.trim().toLowerCase();
+          const filtered = allLocal.filter((p) => {
+            const matchesCat = state.activeCategory === 'Todos' || p.categoria === state.activeCategory;
+            const matchesSearch = !q || p.nombre.toLowerCase().includes(q) || p.descripcion.toLowerCase().includes(q);
+            return matchesCat && matchesSearch;
+          });
+          const from = state.currentPage * PAGE_SIZE;
+          const slice = filtered.slice(from, from + PAGE_SIZE);
+          state.products = reset ? slice : [...state.products, ...slice];
+          state.totalProductsCount = filtered.length;
+          state.hasMoreProducts = state.products.length < filtered.length;
+          state.currentPage += 1;
         } finally {
           state.isLoadingProducts = false;
         }
       } else {
-        const allDemo = getDemoProductsAll();
+        const allDemo = state.offlineProducts.length > 0 ? state.offlineProducts : getDemoProductsAll();
         const q = state.searchQuery.trim().toLowerCase();
         const filtered = allDemo.filter((p) => {
           const matchesCat = state.activeCategory === 'Todos' || p.categoria === state.activeCategory;
@@ -1400,7 +1628,8 @@
     }
 
     async function loadStoreData() {
-      if (supabaseClient) {
+      state.isOfflineMode = false;
+      if (supabaseClient && navigator.onLine) {
         el.dbStatusPill.textContent = 'En línea';
         el.dbStatusPill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
         try {
@@ -1409,6 +1638,8 @@
             supabaseClient.from('productos').select('categoria'),
             supabaseClient.from('productos').select('*').eq('oferta', true).order('id', { ascending: false }).limit(15)
           ]);
+
+          if (cfgRes.error && catsRes.error) throw cfgRes.error;
 
           if (!cfgRes.error && cfgRes.data) {
             if (cfgRes.data.tasa_bcv !== null && cfgRes.data.tasa_bcv !== undefined) {
@@ -1432,15 +1663,21 @@
           if (!offersRes.error && Array.isArray(offersRes.data)) {
             state.offerProducts = offersRes.data.map(normalizeProduct);
           }
+
+          saveOfflineSnapshot();
+          refreshOfflineCatalogBackup();
+          syncOfflineOrders();
         } catch (err) {
-          showToast('Error al conectar con Supabase; usando respaldo local');
-          loadDemoData();
+          showToast('Sin conexión; cargando catálogo guardado');
+          loadOfflineSnapshot();
         }
+      } else if (!navigator.onLine || (CONFIG_TIENDA.supabaseUrl && !supabaseClient)) {
+        loadOfflineSnapshot();
       } else {
         loadDemoData();
       }
 
-      if (CONFIG_TIENDA.tasaBCVAutomatica) {
+      if (CONFIG_TIENDA.tasaBCVAutomatica && navigator.onLine) {
         await fetchLiveBCVRate(false);
       }
       renderHeaderRates();
@@ -1659,6 +1896,10 @@
     }
 
     async function fetchLiveBCVRate(showFeedback = true) {
+      if (!navigator.onLine) {
+        if (showFeedback) showToast('Sin internet; usando tasa BCV guardada');
+        return null;
+      }
       try {
         const res = await fetch('https://ve.dolarapi.com/v1/dolares/oficial');
         if (!res.ok) throw new Error('No disponible');
@@ -1666,6 +1907,7 @@
         const rate = Number(data.promedio || data.venta || data.compra);
         if (rate > 0) {
           state.tasaBCV = Number(rate.toFixed(2));
+          saveOfflineSnapshot({ tasaBCV: state.tasaBCV });
           renderHeaderRates();
           renderProducts();
           renderOffersCarousel();
@@ -2129,14 +2371,22 @@
     }
 
     async function saveOrderRecord(orderData) {
-      if (supabaseClient) {
+      if (supabaseClient && navigator.onLine) {
         try {
           const { error } = await supabaseClient.from('pedidos').insert([orderData]);
           if (error) throw error;
           return;
         } catch (e) {
-          // Respaldo local si la tabla pedidos aún no existe
+          // Si falla la red, encola el pedido para sincronizarlo luego
         }
+      }
+      if (CONFIG_TIENDA.supabaseUrl) {
+        try {
+          const queue = JSON.parse(localStorage.getItem(STORAGE_OFFLINE_QUEUE_KEY) || '[]');
+          queue.push(orderData);
+          localStorage.setItem(STORAGE_OFFLINE_QUEUE_KEY, JSON.stringify(queue));
+          showToast('Pedido guardado sin conexión. Se enviará a la nube al volver internet.');
+        } catch (e) {}
       }
       try {
         const existing = JSON.parse(localStorage.getItem(STORAGE_DEMO_ORDERS_KEY) || '[]');
@@ -2767,6 +3017,25 @@ const url = esMovil
       loadCart();
       setupEventListeners();
       await loadStoreData();
+
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      window.addEventListener('online', () => {
+        showToast('Conexión restablecida; actualizando catálogo');
+        loadStoreData();
+      });
+
+      window.addEventListener('offline', () => {
+        showToast('Sin conexión: usando catálogo guardado');
+        loadOfflineSnapshot();
+        renderHeaderRates();
+        renderCategories();
+        renderCategoryCards();
+        renderOffersCarousel();
+        fetchProductsPage(true);
+      });
 
       if (window.location.hash === '#admin') {
         showAdminView();
