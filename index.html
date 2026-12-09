@@ -1224,7 +1224,9 @@
       activeAdminTab: 'products',
       lastOrderTimestamp: 0,
       isOfflineMode: false,
-      offlineProducts: []
+      offlineProducts: [],
+      isUploadingImage: false,
+      isSavingProduct: false
     };
 
     const el = {
@@ -1392,19 +1394,28 @@
     }
 
     // Comprime y redimensiona imágenes en el navegador antes de subirlas (ahorra >90% de peso)
-    function compressImageToBlob(file, maxWidth = 900, quality = 0.82) {
+    function compressImageToBlob(file, maxWidth = 800, quality = 0.78) {
       return new Promise((resolve) => {
         if (!file || !file.type.startsWith('image/')) {
-          resolve({ blob: file, ext: 'jpg', isDataUrl: false });
+          resolve({ blob: file, ext: 'jpg' });
           return;
         }
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
+        const objUrl = URL.createObjectURL(file);
+        const img = new Image();
+        let settled = false;
+        const finish = (res) => {
+          if (settled) return;
+          settled = true;
+          URL.revokeObjectURL(objUrl);
+          resolve(res);
+        };
+        const timer = setTimeout(() => finish({ blob: file, ext: 'jpg' }), 8000);
+        img.onload = () => {
+          clearTimeout(timer);
+          try {
             const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-            const w = Math.round(img.width * scale);
-            const h = Math.round(img.height * scale);
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
             const canvas = document.createElement('canvas');
             canvas.width = w;
             canvas.height = h;
@@ -1413,18 +1424,22 @@
 
             canvas.toBlob((blob) => {
               if (blob) {
-                resolve({ blob, ext: 'webp', dataUrl: canvas.toDataURL('image/webp', quality) });
+                finish({ blob, ext: 'webp' });
               } else {
                 canvas.toBlob((jpgBlob) => {
-                  resolve({ blob: jpgBlob || file, ext: 'jpg', dataUrl: canvas.toDataURL('image/jpeg', quality) });
+                  finish({ blob: jpgBlob || file, ext: 'jpg' });
                 }, 'image/jpeg', quality);
               }
             }, 'image/webp', quality);
-          };
-          img.onerror = () => resolve({ blob: file, ext: 'jpg', dataUrl: ev.target.result });
-          img.src = ev.target.result;
+          } catch (e) {
+            finish({ blob: file, ext: 'jpg' });
+          }
         };
-        reader.readAsDataURL(file);
+        img.onerror = () => {
+          clearTimeout(timer);
+          finish({ blob: file, ext: 'jpg' });
+        };
+        img.src = objUrl;
       });
     }
 
@@ -1505,18 +1520,22 @@
       return false;
     }
 
-    async function refreshOfflineCatalogBackup() {
+    let backupTimer = null;
+    function refreshOfflineCatalogBackup() {
       if (!supabaseClient || !navigator.onLine) return;
-      try {
-        const { data, error } = await supabaseClient
-          .from('productos')
-          .select('id,nombre,precio_usd,categoria,descripcion,imagen,tallas,oferta')
-          .order('id', { ascending: false })
-          .limit(1000);
-        if (!error && Array.isArray(data)) {
-          saveOfflineSnapshot({ products: data.map(normalizeProduct) });
-        }
-      } catch (e) {}
+      clearTimeout(backupTimer);
+      backupTimer = setTimeout(async () => {
+        try {
+          const { data, error } = await supabaseClient
+            .from('productos')
+            .select('id,nombre,precio_usd,categoria,descripcion,imagen_url,tallas,oferta')
+            .order('id', { ascending: false })
+            .limit(1000);
+          if (!error && Array.isArray(data)) {
+            saveOfflineSnapshot({ products: data.map(normalizeProduct) });
+          }
+        } catch (e) {}
+      }, 600);
     }
 
     async function syncOfflineOrders() {
@@ -1677,16 +1696,18 @@
         loadDemoData();
       }
 
-      if (CONFIG_TIENDA.tasaBCVAutomatica && navigator.onLine) {
-        await fetchLiveBCVRate(false);
-      }
       renderHeaderRates();
       renderCategories();
       renderCategoryCards();
       renderOffersCarousel();
       await fetchProductsPage(true);
       renderCart();
-      loadAdminOrders();
+      if (state.activeAdminTab === 'orders') {
+        loadAdminOrders();
+      }
+      if (CONFIG_TIENDA.tasaBCVAutomatica && navigator.onLine) {
+        fetchLiveBCVRate(false);
+      }
     }
 
     function switchAdminTab(tabName) {
@@ -1901,7 +1922,10 @@
         return null;
       }
       try {
-        const res = await fetch('https://ve.dolarapi.com/v1/dolares/oficial');
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 4000);
+        const res = await fetch('https://ve.dolarapi.com/v1/dolares/oficial', { signal: ctrl.signal });
+        clearTimeout(t);
         if (!res.ok) throw new Error('No disponible');
         const data = await res.json();
         const rate = Number(data.promedio || data.venta || data.compra);
@@ -2615,12 +2639,15 @@ const url = esMovil
 
     async function handleImageUpload(file) {
       if (!file) return;
+      state.isUploadingImage = true;
       el.uploadStatus.classList.remove('hidden');
+      el.uploadLabel.textContent = 'Optimizando...';
+      el.uploadStatus.textContent = 'Comprimiendo foto para carga rápida...';
 
-      const compressed = await compressImageToBlob(file, 900, 0.82);
+      const compressed = await compressImageToBlob(file, 800, 0.78);
       if (supabaseClient && state.adminUser) {
         el.uploadLabel.textContent = 'Subiendo...';
-        el.uploadStatus.textContent = 'Optimizando y subiendo imagen...';
+        el.uploadStatus.textContent = 'Subiendo imagen optimizada...';
         try {
           const filePath = `prod_${Date.now()}.${compressed.ext}`;
           const { error: uploadErr } = await supabaseClient.storage
@@ -2636,13 +2663,16 @@ const url = esMovil
           el.uploadStatus.textContent = `Error al subir: ${err.message}`;
         } finally {
           el.uploadLabel.textContent = 'Subir foto';
+          state.isUploadingImage = false;
         }
       } else {
         const reader = new FileReader();
         reader.onload = () => {
           el.prodImageUrl.value = reader.result;
           el.uploadStatus.textContent = 'Foto cargada en vista previa local.';
+          state.isUploadingImage = false;
         };
+        reader.onerror = () => { state.isUploadingImage = false; };
         reader.readAsDataURL(file);
       }
     }
@@ -2907,6 +2937,11 @@ const url = esMovil
       // Guardar / Editar Producto
       el.productForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (state.isSavingProduct) return;
+        if (state.isUploadingImage) {
+          showToast('Espera un segundo a que termine de subir la foto');
+          return;
+        }
         const editId = el.prodId.value ? Number(el.prodId.value) : null;
         const tallasArr = el.prodSizes.value.split(',').map((t) => t.trim()).filter(Boolean);
 
@@ -2921,27 +2956,60 @@ const url = esMovil
         };
 
         if (supabaseClient && state.adminUser) {
+          state.isSavingProduct = true;
+          const prevLabel = el.saveProductBtn.textContent;
+          el.saveProductBtn.disabled = true;
+          el.saveProductBtn.textContent = 'Guardando...';
           try {
             const runSave = async (dataToSave) => {
               if (editId) {
-                return supabaseClient.from('productos').update(dataToSave).eq('id', editId);
+                return supabaseClient.from('productos').update(dataToSave).eq('id', editId).select().single();
               }
-              return supabaseClient.from('productos').insert([dataToSave]);
+              return supabaseClient.from('productos').insert([dataToSave]).select().single();
             };
 
-            let { error } = await runSave(payload);
-            // Respaldo por si la tabla en Supabase aún no tiene la columna 'oferta'
+            let { data: savedRow, error } = await runSave(payload);
             if (error && String(error.message).includes('oferta')) {
               const { oferta, ...payloadSinOferta } = payload;
-              ({ error } = await runSave(payloadSinOferta));
+              ({ data: savedRow, error } = await runSave(payloadSinOferta));
             }
             if (error) throw error;
 
+            const normalized = normalizeProduct(savedRow || { id: editId || Date.now(), ...payload });
+            if (editId) {
+              const idx = state.products.findIndex((p) => p.id === editId);
+              if (idx !== -1) state.products[idx] = normalized;
+            } else {
+              state.products.unshift(normalized);
+              state.totalProductsCount = (state.totalProductsCount || 0) + 1;
+            }
+            if (normalized.categoria && !state.categories.includes(normalized.categoria)) {
+              state.categories.push(normalized.categoria);
+            }
+            state.categoryCounts[normalized.categoria] = (state.categoryCounts[normalized.categoria] || 0) + (editId ? 0 : 1);
+            if (normalized.oferta) {
+              state.offerProducts = [normalized, ...state.offerProducts.filter((p) => p.id !== normalized.id)].slice(0, 15);
+            } else {
+              state.offerProducts = state.offerProducts.filter((p) => p.id !== normalized.id);
+            }
+
+            initDefaultVariants();
+            renderCategories();
+            renderCategoryCards();
+            renderOffersCarousel();
+            renderProducts();
+            renderAdminProducts();
+            refreshOfflineCatalogBackup();
+
             showToast(editId ? 'Producto actualizado' : 'Producto agregado');
             resetProductForm();
-            await loadStoreData();
           } catch (err) {
             showToast(`Error al guardar: ${err.message}`);
+          } finally {
+            state.isSavingProduct = false;
+            el.saveProductBtn.disabled = false;
+            if (!el.prodId.value) el.saveProductBtn.textContent = 'Guardar producto';
+            else el.saveProductBtn.textContent = prevLabel;
           }
         } else {
           if (editId) {
