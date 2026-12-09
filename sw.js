@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ari-fashion-offline-v2';
+const CACHE_NAME = 'ari-fashion-offline-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
