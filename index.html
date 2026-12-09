@@ -814,23 +814,24 @@
             </div>
 
             <div class="sm:col-span-2 space-y-2">
-              <label for="prod-image-url" class="block text-xs font-semibold text-slate-700">Imagen del producto (pega un enlace o sube una foto)</label>
+              <label for="prod-image-url" class="block text-xs font-semibold text-slate-700">Fotos del producto (puedes subir varias a la vez para distintos estampados)</label>
               <div class="flex flex-col sm:flex-row gap-2">
                 <input
                   id="prod-image-url"
                   type="text"
-                  placeholder="https://... o sube una foto abajo"
+                  placeholder="https://... o sube varias fotos"
                   class="flex-1 px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
                 />
                 <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition shrink-0">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                   </svg>
-                  <span id="upload-label">Subir foto</span>
-                  <input id="prod-image-file" type="file" accept="image/*" class="sr-only" />
+                  <span id="upload-label">Subir fotos</span>
+                  <input id="prod-image-file" type="file" accept="image/*" multiple class="sr-only" />
                 </label>
               </div>
               <p id="upload-status" class="hidden text-xs text-slate-500"></p>
+              <div id="prod-images-preview" class="hidden flex flex-wrap gap-2 pt-1"></div>
             </div>
 
             <div class="sm:col-span-2 flex justify-end pt-1">
@@ -885,6 +886,29 @@
           <ul id="admin-orders-list" class="space-y-3"></ul>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL VISOR DE FOTOS / ESTAMPADOS -->
+  <div id="gallery-modal" class="hidden fixed inset-0 z-50 bg-slate-900/85 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="relative w-full max-w-lg bg-white rounded-2xl overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+        <div class="min-w-0">
+          <h3 id="gallery-title" class="text-sm font-bold text-slate-900 truncate">Producto</h3>
+          <p id="gallery-counter" class="text-[11px] text-slate-500">Foto 1 de 1</p>
+        </div>
+        <button id="gallery-close-btn" type="button" aria-label="Cerrar galería" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="relative bg-slate-100 aspect-square sm:aspect-[4/3] flex items-center justify-center overflow-hidden">
+        <img id="gallery-main-img" src="" alt="Vista ampliada" class="w-full h-full object-contain" />
+        <button id="gallery-prev-btn" type="button" aria-label="Foto anterior" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-slate-800 shadow-md flex items-center justify-center font-bold text-lg hover:bg-white">‹</button>
+        <button id="gallery-next-btn" type="button" aria-label="Foto siguiente" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-slate-800 shadow-md flex items-center justify-center font-bold text-lg hover:bg-white">›</button>
+      </div>
+      <div id="gallery-thumbs" class="flex gap-2 p-3 overflow-x-auto bg-slate-50 border-t border-slate-100"></div>
     </div>
   </div>
 
@@ -1226,7 +1250,11 @@
       isOfflineMode: false,
       offlineProducts: [],
       isUploadingImage: false,
-      isSavingProduct: false
+      isSavingProduct: false,
+      formImages: [],
+      activeImageIndex: {},
+      galleryProduct: null,
+      galleryIndex: 0
     };
 
     const el = {
@@ -1332,6 +1360,15 @@
       prodImageFile: document.getElementById('prod-image-file'),
       uploadLabel: document.getElementById('upload-label'),
       uploadStatus: document.getElementById('upload-status'),
+      prodImagesPreview: document.getElementById('prod-images-preview'),
+      galleryModal: document.getElementById('gallery-modal'),
+      galleryTitle: document.getElementById('gallery-title'),
+      galleryCounter: document.getElementById('gallery-counter'),
+      galleryMainImg: document.getElementById('gallery-main-img'),
+      galleryPrevBtn: document.getElementById('gallery-prev-btn'),
+      galleryNextBtn: document.getElementById('gallery-next-btn'),
+      galleryThumbs: document.getElementById('gallery-thumbs'),
+      galleryCloseBtn: document.getElementById('gallery-close-btn'),
       saveProductBtn: document.getElementById('save-product-btn'),
       adminProdCount: document.getElementById('admin-prod-count'),
       adminProductsList: document.getElementById('admin-products-list'),
@@ -1461,7 +1498,36 @@
       } catch (e) {}
     }
 
+    function parseProductImages(raw) {
+      if (Array.isArray(raw)) {
+        const clean = raw.map((u) => String(u || '').trim()).filter(Boolean);
+        return clean.length ? clean : [FALLBACK_IMAGE];
+      }
+      const str = String(raw || '').trim();
+      if (!str) return [FALLBACK_IMAGE];
+      if (str.startsWith('[')) {
+        try {
+          const parsed = JSON.parse(str);
+          if (Array.isArray(parsed)) {
+            const clean = parsed.map((u) => String(u || '').trim()).filter(Boolean);
+            if (clean.length) return clean;
+          }
+        } catch (e) {}
+      }
+      return [str];
+    }
+
+    function serializeProductImages(list) {
+      const clean = (Array.isArray(list) ? list : [])
+        .map((u) => String(u || '').trim())
+        .filter((u) => u && u !== FALLBACK_IMAGE);
+      if (clean.length === 0) return FALLBACK_IMAGE;
+      if (clean.length === 1) return clean[0];
+      return JSON.stringify(clean);
+    }
+
     function normalizeProduct(row) {
+      const imgs = parseProductImages(row.imagenes || row.imagen_url || row.imagen);
       return {
         id: row.id,
         nombre: row.nombre || '',
@@ -1470,7 +1536,8 @@
         oferta: Boolean(row.oferta),
         descripcion: row.descripcion || '',
         tallas: Array.isArray(row.tallas) ? row.tallas : [],
-        imagen: row.imagen_url || row.imagen || FALLBACK_IMAGE
+        imagenes: imgs,
+        imagen: imgs[0] || FALLBACK_IMAGE
       };
     }
 
@@ -2129,14 +2196,28 @@
 
         return `
           <article class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col transition hover:shadow-md">
-            <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden">
-              <img
-                src="${escapeHTML(product.imagen)}"
-                alt="${escapeHTML(product.nombre)}"
-                loading="lazy"
-                onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
-                class="w-full h-full object-cover"
-              />
+            <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden group">
+              ${(() => {
+                const imgs = Array.isArray(product.imagenes) && product.imagenes.length ? product.imagenes : [product.imagen];
+                const idx = Math.min(state.activeImageIndex[product.id] || 0, imgs.length - 1);
+                const currentImg = imgs[idx] || product.imagen;
+                const multiControls = imgs.length > 1 ? `
+                  <button type="button" data-img-nav="prev" data-product-id="${product.id}" aria-label="Foto anterior" class="card-img-nav-btn absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 text-slate-800 shadow flex items-center justify-center text-base font-bold hover:bg-white">‹</button>
+                  <button type="button" data-img-nav="next" data-product-id="${product.id}" aria-label="Foto siguiente" class="card-img-nav-btn absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 text-slate-800 shadow flex items-center justify-center text-base font-bold hover:bg-white">›</button>
+                  <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-slate-900/75 text-white text-[10px] font-bold">${idx + 1}/${imgs.length}</span>
+                ` : '';
+                return `
+                  <img
+                    src="${escapeHTML(currentImg)}"
+                    alt="${escapeHTML(product.nombre)}"
+                    data-open-gallery="${product.id}"
+                    loading="lazy"
+                    onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
+                    class="w-full h-full object-cover cursor-zoom-in"
+                  />
+                  ${multiControls}
+                `;
+              })()}
               <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-xs text-[11px] font-semibold text-slate-700 shadow-xs">
                 ${escapeHTML(product.categoria)}
               </span>
@@ -2244,7 +2325,7 @@
           precioUSD: Number(product.precioUSD),
           variante,
           cantidad: 1,
-          imagen: product.imagen
+          imagen: (Array.isArray(product.imagenes) && product.imagenes[state.activeImageIndex[productId] || 0]) || product.imagen
         });
       }
 
@@ -2613,9 +2694,64 @@ const url = esMovil
       }).join('');
     }
 
+    function renderAdminImagePreviews() {
+      const imgs = state.formImages.filter((u) => u && u !== FALLBACK_IMAGE);
+      el.prodImageUrl.value = imgs.length === 1 ? imgs[0] : (imgs.length > 1 ? JSON.stringify(imgs) : '');
+      if (imgs.length === 0) {
+        el.prodImagesPreview.innerHTML = '';
+        el.prodImagesPreview.classList.add('hidden');
+        return;
+      }
+      el.prodImagesPreview.classList.remove('hidden');
+      el.prodImagesPreview.innerHTML = imgs.map((url, idx) => `
+        <div class="relative w-16 h-16 rounded-xl overflow-hidden border ${idx === 0 ? 'border-brand ring-2 ring-rose-200' : 'border-slate-200'} bg-slate-100 shrink-0 group">
+          <img src="${escapeHTML(url)}" alt="Foto ${idx + 1}" data-make-cover="${idx}" title="Tocar para poner de portada" class="w-full h-full object-cover cursor-pointer" />
+          ${idx === 0 ? '<span class="absolute bottom-0 inset-x-0 bg-brand text-white text-[9px] font-bold text-center py-0.5">Principal</span>' : ''}
+          <button type="button" data-remove-img="${idx}" aria-label="Quitar foto" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-slate-900/75 text-white text-xs leading-none flex items-center justify-center hover:bg-rose-600">×</button>
+        </div>
+      `).join('');
+    }
+
+    function openProductGallery(productId) {
+      const product = state.products.find((p) => p.id === productId) || state.offerProducts.find((p) => p.id === productId);
+      if (!product) return;
+      state.galleryProduct = product;
+      state.galleryIndex = state.activeImageIndex[product.id] || 0;
+      renderGalleryModal();
+      el.galleryModal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeProductGallery() {
+      el.galleryModal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+      state.galleryProduct = null;
+    }
+
+    function renderGalleryModal() {
+      const p = state.galleryProduct;
+      if (!p) return;
+      const imgs = Array.isArray(p.imagenes) && p.imagenes.length ? p.imagenes : [p.imagen];
+      const idx = ((state.galleryIndex % imgs.length) + imgs.length) % imgs.length;
+      state.galleryIndex = idx;
+      el.galleryTitle.textContent = p.nombre;
+      el.galleryCounter.textContent = `Foto ${idx + 1} de ${imgs.length}`;
+      el.galleryMainImg.src = imgs[idx];
+      el.galleryPrevBtn.classList.toggle('hidden', imgs.length <= 1);
+      el.galleryNextBtn.classList.toggle('hidden', imgs.length <= 1);
+      el.galleryThumbs.innerHTML = imgs.length > 1 ? imgs.map((u, i) => `
+        <button type="button" data-gallery-idx="${i}" class="w-14 h-14 rounded-lg overflow-hidden border-2 shrink-0 ${i === idx ? 'border-brand' : 'border-transparent opacity-70 hover:opacity-100'}">
+          <img src="${escapeHTML(u)}" alt="Miniatura ${i + 1}" class="w-full h-full object-cover" />
+        </button>
+      `).join('') : '';
+      el.galleryThumbs.classList.toggle('hidden', imgs.length <= 1);
+    }
+
     function resetProductForm() {
       el.prodId.value = '';
       el.productForm.reset();
+      state.formImages = [];
+      renderAdminImagePreviews();
       el.productFormTitle.textContent = 'Agregar nuevo producto';
       el.saveProductBtn.textContent = 'Guardar producto';
       el.cancelEditBtn.classList.add('hidden');
@@ -2630,50 +2766,64 @@ const url = esMovil
       el.prodSizes.value = product.tallas.join(', ');
       el.prodDesc.value = product.descripcion;
       el.prodOffer.checked = Boolean(product.oferta);
-      el.prodImageUrl.value = product.imagen;
+      state.formImages = (Array.isArray(product.imagenes) ? product.imagenes : [product.imagen]).filter((u) => u && u !== FALLBACK_IMAGE);
+      renderAdminImagePreviews();
       el.productFormTitle.textContent = `Editando: ${product.nombre}`;
       el.saveProductBtn.textContent = 'Actualizar producto';
       el.cancelEditBtn.classList.remove('hidden');
       el.productForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    async function handleImageUpload(file) {
-      if (!file) return;
+    async function handleImagesUpload(fileList) {
+      const files = Array.from(fileList || []).filter((f) => f && f.type.startsWith('image/'));
+      if (files.length === 0) return;
+
       state.isUploadingImage = true;
       el.uploadStatus.classList.remove('hidden');
-      el.uploadLabel.textContent = 'Optimizando...';
-      el.uploadStatus.textContent = 'Comprimiendo foto para carga rápida...';
+      el.uploadLabel.textContent = 'Subiendo...';
 
-      const compressed = await compressImageToBlob(file, 800, 0.78);
-      if (supabaseClient && state.adminUser) {
-        el.uploadLabel.textContent = 'Subiendo...';
-        el.uploadStatus.textContent = 'Subiendo imagen optimizada...';
-        try {
-          const filePath = `prod_${Date.now()}.${compressed.ext}`;
+      let done = 0;
+      const total = files.length;
+      const uploadedUrls = [];
+
+      const uploadOne = async (file, idx) => {
+        const compressed = await compressImageToBlob(file, 800, 0.78);
+        if (supabaseClient && state.adminUser) {
+          const filePath = `prod_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}.${compressed.ext}`;
           const { error: uploadErr } = await supabaseClient.storage
             .from('productos')
             .upload(filePath, compressed.blob, { upsert: true, contentType: compressed.blob.type || 'image/webp' });
-
           if (uploadErr) throw uploadErr;
-
           const { data: pubData } = supabaseClient.storage.from('productos').getPublicUrl(filePath);
-          el.prodImageUrl.value = pubData.publicUrl;
-          el.uploadStatus.textContent = 'Imagen subida correctamente.';
-        } catch (err) {
-          el.uploadStatus.textContent = `Error al subir: ${err.message}`;
-        } finally {
-          el.uploadLabel.textContent = 'Subir foto';
-          state.isUploadingImage = false;
+          uploadedUrls.push(pubData.publicUrl);
+        } else {
+          const dataUrl = await new Promise((res) => {
+            const r = new FileReader();
+            r.onload = () => res(r.result);
+            r.onerror = () => res('');
+            r.readAsDataURL(compressed.blob || file);
+          });
+          if (dataUrl) uploadedUrls.push(dataUrl);
         }
-      } else {
-        const reader = new FileReader();
-        reader.onload = () => {
-          el.prodImageUrl.value = reader.result;
-          el.uploadStatus.textContent = 'Foto cargada en vista previa local.';
-          state.isUploadingImage = false;
-        };
-        reader.onerror = () => { state.isUploadingImage = false; };
-        reader.readAsDataURL(file);
+        done += 1;
+        el.uploadStatus.textContent = `Subidas ${done} de ${total} fotos...`;
+      };
+
+      try {
+        el.uploadStatus.textContent = `Optimizando y subiendo ${total} ${total === 1 ? 'foto' : 'fotos'}...`;
+        for (let i = 0; i < files.length; i += 3) {
+          const chunk = files.slice(i, i + 3);
+          await Promise.all(chunk.map((f, j) => uploadOne(f, i + j)));
+        }
+        state.formImages = [...state.formImages, ...uploadedUrls];
+        renderAdminImagePreviews();
+        el.uploadStatus.textContent = `${uploadedUrls.length} ${uploadedUrls.length === 1 ? 'foto subida' : 'fotos subidas'} correctamente.`;
+      } catch (err) {
+        el.uploadStatus.textContent = `Error al subir: ${err.message}`;
+      } finally {
+        el.uploadLabel.textContent = 'Subir fotos';
+        el.prodImageFile.value = '';
+        state.isUploadingImage = false;
       }
     }
 
@@ -2929,7 +3079,64 @@ const url = esMovil
       });
 
       el.prodImageFile.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) handleImageUpload(e.target.files[0]);
+        if (e.target.files && e.target.files.length > 0) handleImagesUpload(e.target.files);
+      });
+
+      el.prodImagesPreview.addEventListener('click', (e) => {
+        const rmBtn = e.target.closest('[data-remove-img]');
+        if (rmBtn) {
+          const idx = Number(rmBtn.dataset.removeImg);
+          state.formImages.splice(idx, 1);
+          renderAdminImagePreviews();
+          return;
+        }
+        const coverImg = e.target.closest('[data-make-cover]');
+        if (coverImg) {
+          const idx = Number(coverImg.dataset.makeCover);
+          if (idx > 0 && idx < state.formImages.length) {
+            const [picked] = state.formImages.splice(idx, 1);
+            state.formImages.unshift(picked);
+            renderAdminImagePreviews();
+          }
+        }
+      });
+
+      el.productsGrid.addEventListener('click', (e) => {
+        const navBtn = e.target.closest('.card-img-nav-btn');
+        if (navBtn) {
+          const pid = Number(navBtn.dataset.productId);
+          const prod = state.products.find((p) => p.id === pid);
+          if (!prod || !prod.imagenes || prod.imagenes.length <= 1) return;
+          const cur = state.activeImageIndex[pid] || 0;
+          const delta = navBtn.dataset.imgNav === 'next' ? 1 : -1;
+          state.activeImageIndex[pid] = (cur + delta + prod.imagenes.length) % prod.imagenes.length;
+          renderProducts();
+          return;
+        }
+        const openImg = e.target.closest('[data-open-gallery]');
+        if (openImg) {
+          openProductGallery(Number(openImg.dataset.openGallery));
+        }
+      });
+
+      el.galleryCloseBtn.addEventListener('click', closeProductGallery);
+      el.galleryModal.addEventListener('click', (e) => {
+        if (e.target === el.galleryModal) closeProductGallery();
+      });
+      el.galleryPrevBtn.addEventListener('click', () => {
+        state.galleryIndex -= 1;
+        renderGalleryModal();
+      });
+      el.galleryNextBtn.addEventListener('click', () => {
+        state.galleryIndex += 1;
+        renderGalleryModal();
+      });
+      el.galleryThumbs.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-gallery-idx]');
+        if (btn) {
+          state.galleryIndex = Number(btn.dataset.galleryIdx);
+          renderGalleryModal();
+        }
       });
 
       el.cancelEditBtn.addEventListener('click', resetProductForm);
@@ -2952,7 +3159,9 @@ const url = esMovil
           oferta: el.prodOffer.checked,
           descripcion: el.prodDesc.value.trim(),
           tallas: tallasArr,
-          imagen_url: el.prodImageUrl.value.trim() || FALLBACK_IMAGE
+          imagen_url: serializeProductImages(
+            state.formImages.length ? state.formImages : parseProductImages(el.prodImageUrl.value)
+          )
         };
 
         if (supabaseClient && state.adminUser) {
