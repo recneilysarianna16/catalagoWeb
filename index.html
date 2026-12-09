@@ -394,16 +394,11 @@
         <!-- Tarjetas generadas dinámicamente -->
       </div>
 
-      <!-- Botón Cargar más (Paginación) -->
-      <div id="load-more-wrap" class="hidden mt-8 text-center">
-        <button
-          id="load-more-btn"
-          type="button"
-          class="px-6 py-3 rounded-xl bg-white border border-slate-300 hover:border-brand hover:text-brand text-sm font-bold text-slate-700 shadow-xs transition"
-        >
-          Cargar más productos
-        </button>
-      </div>
+      <!-- Paginación numerada (fluida sin recargar la página) -->
+      <nav id="pagination-wrap" aria-label="Paginación del catálogo" class="hidden mt-8 flex flex-col items-center gap-2.5">
+        <div id="pagination-controls" class="inline-flex items-center rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden divide-x divide-slate-200 max-w-full overflow-x-auto"></div>
+        <p id="pagination-summary" class="text-xs font-medium text-slate-500"></p>
+      </nav>
 
       <!-- Estado vacío -->
       <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-slate-200">
@@ -1232,8 +1227,8 @@
       categoryCounts: {},
       offerProducts: [],
       totalProductsCount: 0,
-      currentPage: 0,
-      hasMoreProducts: false,
+      currentPage: 1,
+      pageCache: {},
       isLoadingProducts: false,
       tasaBCV: Number(CONFIG_TIENDA.tasaBCV) || 0,
       logoUrl: CONFIG_TIENDA.logoUrl || '',
@@ -1283,8 +1278,9 @@
       categoryFilters: document.getElementById('category-filters'),
       resultsCount: document.getElementById('results-count'),
       productsGrid: document.getElementById('products-grid'),
-      loadMoreWrap: document.getElementById('load-more-wrap'),
-      loadMoreBtn: document.getElementById('load-more-btn'),
+      paginationWrap: document.getElementById('pagination-wrap'),
+      paginationControls: document.getElementById('pagination-controls'),
+      paginationSummary: document.getElementById('pagination-summary'),
       emptyState: document.getElementById('empty-state'),
       resetFiltersBtn: document.getElementById('reset-filters-btn'),
       faqList: document.getElementById('faq-list'),
@@ -1634,18 +1630,30 @@
       }
     }
 
-    async function fetchProductsPage(reset = true) {
+    async function fetchProductsPage(targetPage = true, smoothScroll = false) {
       if (state.isLoadingProducts) return;
-      state.isLoadingProducts = true;
+      const page = targetPage === true ? 1 : Math.max(1, Number(targetPage) || 1);
+      const cacheKey = `${state.activeCategory}|${state.searchQuery.trim().toLowerCase()}|${page}`;
 
-      if (reset) {
-        state.currentPage = 0;
-        state.products = [];
+      if (state.pageCache[cacheKey]) {
+        state.currentPage = page;
+        state.products = state.pageCache[cacheKey].items;
+        state.totalProductsCount = state.pageCache[cacheKey].total;
+        initDefaultVariants();
+        renderProducts();
+        renderAdminProducts();
+        if (smoothScroll) {
+          document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
       }
+
+      state.isLoadingProducts = true;
+      state.currentPage = page;
 
       if (supabaseClient && navigator.onLine && !state.isOfflineMode) {
         try {
-          const from = state.currentPage * PAGE_SIZE;
+          const from = (page - 1) * PAGE_SIZE;
           const to = from + PAGE_SIZE - 1;
           let query = supabaseClient
             .from('productos')
@@ -1669,10 +1677,9 @@
           if (error) throw error;
 
           const fetched = (data || []).map(normalizeProduct);
-          state.products = reset ? fetched : [...state.products, ...fetched];
-          state.totalProductsCount = count ?? state.products.length;
-          state.hasMoreProducts = state.products.length < state.totalProductsCount;
-          state.currentPage += 1;
+          state.products = fetched;
+          state.totalProductsCount = count ?? fetched.length;
+          state.pageCache[cacheKey] = { items: fetched, total: state.totalProductsCount };
         } catch (err) {
           loadOfflineSnapshot();
           const allLocal = state.offlineProducts;
@@ -1682,12 +1689,9 @@
             const matchesSearch = !q || p.nombre.toLowerCase().includes(q) || p.descripcion.toLowerCase().includes(q);
             return matchesCat && matchesSearch;
           });
-          const from = state.currentPage * PAGE_SIZE;
-          const slice = filtered.slice(from, from + PAGE_SIZE);
-          state.products = reset ? slice : [...state.products, ...slice];
+          const from = (page - 1) * PAGE_SIZE;
+          state.products = filtered.slice(from, from + PAGE_SIZE);
           state.totalProductsCount = filtered.length;
-          state.hasMoreProducts = state.products.length < filtered.length;
-          state.currentPage += 1;
         } finally {
           state.isLoadingProducts = false;
         }
@@ -1699,22 +1703,23 @@
           const matchesSearch = !q || p.nombre.toLowerCase().includes(q) || p.descripcion.toLowerCase().includes(q);
           return matchesCat && matchesSearch;
         });
-        const from = state.currentPage * PAGE_SIZE;
-        const slice = filtered.slice(from, from + PAGE_SIZE);
-        state.products = reset ? slice : [...state.products, ...slice];
+        const from = (page - 1) * PAGE_SIZE;
+        state.products = filtered.slice(from, from + PAGE_SIZE);
         state.totalProductsCount = filtered.length;
-        state.hasMoreProducts = state.products.length < filtered.length;
-        state.currentPage += 1;
         state.isLoadingProducts = false;
       }
 
       initDefaultVariants();
       renderProducts();
       renderAdminProducts();
+      if (smoothScroll) {
+        document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     async function loadStoreData() {
       state.isOfflineMode = false;
+      state.pageCache = {};
       if (supabaseClient && navigator.onLine) {
         el.dbStatusPill.textContent = 'En línea';
         el.dbStatusPill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
@@ -2146,16 +2151,77 @@
       });
     }
 
+    function renderPagination(totalItems, totalPages) {
+      if (totalPages <= 1) {
+        el.paginationWrap.classList.add('hidden');
+        return;
+      }
+      el.paginationWrap.classList.remove('hidden');
+
+      const cur = Math.min(Math.max(1, state.currentPage), totalPages);
+      const maxButtons = 5;
+      let startPage = Math.max(1, cur - Math.floor(maxButtons / 2));
+      let endPage = Math.min(totalPages, startPage + maxButtons - 1);
+      if (endPage - startPage + 1 < maxButtons) {
+        startPage = Math.max(1, endPage - maxButtons + 1);
+      }
+
+      const prevDisabled = cur <= 1;
+      const nextDisabled = cur >= totalPages;
+
+      let html = `
+        <button
+          type="button"
+          data-page="${cur - 1}"
+          ${prevDisabled ? 'disabled' : ''}
+          class="pag-btn px-3.5 py-2 text-xs sm:text-sm font-semibold transition ${prevDisabled ? 'text-slate-300 cursor-not-allowed bg-slate-50/50' : 'text-brand hover:bg-slate-50'}"
+        >
+          Anterior
+        </button>
+      `;
+
+      for (let p = startPage; p <= endPage; p += 1) {
+        const active = p === cur;
+        html += `
+          <button
+            type="button"
+            data-page="${p}"
+            aria-current="${active ? 'page' : 'false'}"
+            class="pag-btn min-w-[38px] px-3 py-2 text-xs sm:text-sm font-bold transition ${active ? 'bg-brand text-white' : 'text-brand hover:bg-slate-50'}"
+          >
+            ${p}
+          </button>
+        `;
+      }
+
+      html += `
+        <button
+          type="button"
+          data-page="${cur + 1}"
+          ${nextDisabled ? 'disabled' : ''}
+          class="pag-btn px-3.5 py-2 text-xs sm:text-sm font-semibold transition ${nextDisabled ? 'text-slate-300 cursor-not-allowed bg-slate-50/50' : 'text-brand hover:bg-slate-50'}"
+        >
+          Siguiente
+        </button>
+      `;
+
+      el.paginationControls.innerHTML = html;
+      el.paginationSummary.textContent = `Página ${cur} de ${totalPages} · Total: ${totalItems}`;
+    }
+
     function renderProducts() {
       const filtered = state.products;
       const total = state.totalProductsCount || filtered.length;
       const showBs = Number(state.tasaBCV) > 0;
 
+      const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      const startNum = total === 0 ? 0 : (state.currentPage - 1) * PAGE_SIZE + 1;
+      const endNum = Math.min(total, startNum + filtered.length - 1);
       el.resultsCount.textContent = total === 1
         ? '1 producto disponible'
-        : `Mostrando ${filtered.length} de ${total} productos`;
+        : `Mostrando ${startNum}-${endNum} de ${total} productos`;
 
-      el.loadMoreWrap.classList.toggle('hidden', !state.hasMoreProducts);
+      renderPagination(total, totalPages);
 
       if (filtered.length === 0) {
         el.productsGrid.classList.add('hidden');
@@ -2893,7 +2959,13 @@ const url = esMovil
         fetchProductsPage(true);
       });
 
-      el.loadMoreBtn.addEventListener('click', () => fetchProductsPage(false));
+      el.paginationControls.addEventListener('click', (e) => {
+        const btn = e.target.closest('.pag-btn');
+        if (!btn || btn.disabled) return;
+        const page = Number(btn.dataset.page);
+        if (!page || page === state.currentPage) return;
+        fetchProductsPage(page, true);
+      });
 
       el.productsGrid.addEventListener('click', (e) => {
         const variantBtn = e.target.closest('.variant-btn');
@@ -3202,6 +3274,7 @@ const url = esMovil
               state.offerProducts = state.offerProducts.filter((p) => p.id !== normalized.id);
             }
 
+            state.pageCache = {};
             initDefaultVariants();
             renderCategories();
             renderCategoryCards();
