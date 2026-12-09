@@ -1080,7 +1080,7 @@
       heroTitulo: 'Descubre tu estilo único',
       eslogan: 'Básicos esenciales y accesorios con estilo contemporáneo. Calidad y comodidad en cada prenda.',
       whatsapp: '584168580493',     // Tu WhatsApp internacional sin '+' ni espacios
-      instagram: 'Ari_Fashion',   // Usuario de Instagram sin '@'
+      instagram: 'https://www.instagram.com/ari_fashion2026?avpt=cGg2N3djYzlwbjk0',   // Pega tu enlace completo (https://instagram.com/...) o tu usuario sin '@'
       tasaBCV: 46.50,               // Tasa de respaldo si falla la API o si desactivas la automática
       tasaBCVAutomatica: true,      // true = actualiza sola cada día desde DolarApi BCV | false = manual
       colorPrincipal: '#BE185D',    // Color de tu marca
@@ -2348,9 +2348,18 @@
         </li>
       `).join('');
 
-      const ig = String(CONFIG_TIENDA.instagram || '').replace(/^@/, '');
-      const igUrl = ig ? `https://instagram.com/${ig}` : '#';
-      el.footerInstagramHandle.textContent = ig ? `@${ig}` : '@tienda';
+      const igRaw = String(CONFIG_TIENDA.instagram || '').trim();
+      let igUrl = '#';
+      let igHandle = '';
+      if (/^https?:\/\//i.test(igRaw)) {
+        igUrl = igRaw;
+        const m = igRaw.match(/instagram\.com\/([^/?#]+)/i);
+        igHandle = m ? m[1] : '';
+      } else if (igRaw) {
+        igHandle = igRaw.replace(/^@/, '');
+        igUrl = `https://www.instagram.com/${igHandle}/`;
+      }
+      el.footerInstagramHandle.textContent = igHandle ? `@${igHandle}` : '@tienda';
       el.footerInstagramBtn.href = igUrl;
       el.menuInstagramLink.href = igUrl;
 
