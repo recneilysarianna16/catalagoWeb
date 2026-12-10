@@ -325,11 +325,29 @@
 
     <!-- EXPLORA POR CATEGORÍA -->
     <section class="max-w-5xl mx-auto px-4 pt-10 pb-4">
-      <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 text-center mb-6">
-        Explora por categoría
-      </h2>
-      <div id="category-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mb-5">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+          Explora por categoría
+        </h2>
+        <select
+          id="explore-category-select"
+          aria-label="Seleccionar categoría"
+          class="w-full sm:w-64 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl shadow-xs ring-brand"
+        >
+          <option value="">Ir a una categoría...</option>
+        </select>
+      </div>
+      <div id="category-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <!-- Generado dinámicamente -->
+      </div>
+      <div id="toggle-all-cats-wrap" class="hidden mt-4 text-center">
+        <button
+          id="toggle-all-cats-btn"
+          type="button"
+          class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:border-brand hover:text-brand text-xs font-bold text-slate-700 shadow-xs transition"
+        >
+          Ver todas las categorías
+        </button>
       </div>
     </section>
 
@@ -1291,7 +1309,8 @@
       sizePickerBtn: null,
       adminProducts: [],
       adminSearchQuery: '',
-      isLoadingAdminProducts: false
+      isLoadingAdminProducts: false,
+      showAllCategoryCards: false
     };
 
     const el = {
@@ -1312,6 +1331,9 @@
       menuWhatsappLink: document.getElementById('menu-whatsapp-link'),
       heroOffersBtn: document.getElementById('hero-offers-btn'),
       categoryCards: document.getElementById('category-cards'),
+      exploreCategorySelect: document.getElementById('explore-category-select'),
+      toggleAllCatsWrap: document.getElementById('toggle-all-cats-wrap'),
+      toggleAllCatsBtn: document.getElementById('toggle-all-cats-btn'),
       ofertasSection: document.getElementById('ofertas'),
       offersCarousel: document.getElementById('offers-carousel'),
       dbStatusPill: document.getElementById('db-status-pill'),
@@ -2088,26 +2110,50 @@
       el.adminBcvInput.value = state.tasaBCV;
     }
 
+    function getSortedCategories() {
+      const base = state.categories.length ? [...state.categories] : [...new Set(state.products.map((p) => p.categoria))];
+      return base.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+    }
+
     function renderCategoryCards() {
-      const cats = state.categories.length ? state.categories : [...new Set(state.products.map((p) => p.categoria))];
-      el.categoryCards.innerHTML = cats.map((cat) => {
+      const cats = getSortedCategories();
+
+      el.exploreCategorySelect.innerHTML = `<option value="">Explorar categoría (${cats.length})...</option>` +
+        cats.map((cat) => {
+          const count = state.categoryCounts[cat] ?? state.products.filter((p) => p.categoria === cat).length;
+          return `<option value="${escapeHTML(cat)}">${escapeHTML(cat)} (${count})</option>`;
+        }).join('');
+
+      const limit = 6;
+      const visibleCats = state.showAllCategoryCards ? cats : cats.slice(0, limit);
+
+      el.categoryCards.innerHTML = visibleCats.map((cat) => {
         const count = state.categoryCounts[cat] ?? state.products.filter((p) => p.categoria === cat).length;
         return `
           <button
             type="button"
             data-jump-category="${escapeHTML(cat)}"
-            class="cat-card-btn bg-white rounded-2xl border border-slate-200 p-5 text-center shadow-xs hover:shadow-md hover:border-brand transition group"
+            class="cat-card-btn bg-white rounded-2xl border border-slate-200 p-4 text-center shadow-xs hover:shadow-md hover:border-brand transition group"
           >
-            <div class="w-10 h-10 mx-auto mb-3 rounded-xl bg-brand-soft text-brand flex items-center justify-center group-hover:scale-105 transition">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <div class="w-9 h-9 mx-auto mb-2 rounded-xl bg-brand-soft text-brand flex items-center justify-center group-hover:scale-105 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
               </svg>
             </div>
-            <h3 class="text-sm sm:text-base font-bold text-slate-900">${escapeHTML(cat)}</h3>
-            <p class="text-xs text-slate-500 mt-0.5">${count} ${count === 1 ? 'producto' : 'productos'}</p>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHTML(cat)}</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">${count} ${count === 1 ? 'producto' : 'productos'}</p>
           </button>
         `;
       }).join('');
+
+      if (cats.length > limit) {
+        el.toggleAllCatsWrap.classList.remove('hidden');
+        el.toggleAllCatsBtn.textContent = state.showAllCategoryCards
+          ? 'Ocultar categorías ▲'
+          : `Ver todas las categorías (${cats.length}) ▾`;
+      } else {
+        el.toggleAllCatsWrap.classList.add('hidden');
+      }
     }
 
     function renderOffersCarousel() {
@@ -2167,14 +2213,15 @@
     }
 
     function renderCategories() {
-      const baseCats = state.categories.length ? state.categories : [...new Set(state.products.map((p) => p.categoria))];
+      const baseCats = getSortedCategories();
       const hasImmediate = state.offerProducts && state.offerProducts.length > 0;
       const uniqueCategories = hasImmediate ? ['Todos', 'Entrega inmediata', ...baseCats] : ['Todos', ...baseCats];
       if (!uniqueCategories.includes(state.activeCategory)) {
         state.activeCategory = 'Todos';
       }
 
-      el.categoryFilters.innerHTML = uniqueCategories.map((cat) => {
+      const quickPills = hasImmediate ? ['Todos', 'Entrega inmediata'] : ['Todos'];
+      const pillsHtml = quickPills.map((cat) => {
         const isActive = state.activeCategory === cat;
         const classes = isActive
           ? 'bg-brand text-white border-brand shadow-sm'
@@ -2183,15 +2230,35 @@
           <button
             type="button"
             data-category="${escapeHTML(cat)}"
-            class="category-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition whitespace-nowrap ${classes}"
+            class="category-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition whitespace-nowrap ${classes}"
           >
             ${escapeHTML(cat)}
           </button>
         `;
       }).join('');
 
-      const catsOnly = baseCats;
-      el.categorySuggestions.innerHTML = catsOnly
+      const isDropdownSelected = !quickPills.includes(state.activeCategory);
+      const selectCls = isDropdownSelected
+        ? 'border-brand bg-brand-soft text-brand font-bold'
+        : 'border-slate-200 bg-slate-50 text-slate-700 font-semibold';
+
+      const selectHtml = `
+        <select
+          id="catalog-category-select"
+          aria-label="Filtrar por categoría"
+          class="shrink-0 min-w-[180px] max-w-full px-3 py-2 rounded-xl border text-xs sm:text-sm transition ring-brand ${selectCls}"
+        >
+          <option value="Todos" ${state.activeCategory === 'Todos' ? 'selected' : ''}>Todas las categorías (${baseCats.length})</option>
+          ${baseCats.map((cat) => {
+            const count = state.categoryCounts[cat] ?? state.products.filter((p) => p.categoria === cat).length;
+            return `<option value="${escapeHTML(cat)}" ${state.activeCategory === cat ? 'selected' : ''}>${escapeHTML(cat)} (${count})</option>`;
+          }).join('')}
+        </select>
+      `;
+
+      el.categoryFilters.innerHTML = pillsHtml + selectHtml;
+
+      el.categorySuggestions.innerHTML = baseCats
         .map((c) => `<option value="${escapeHTML(c)}"></option>`)
         .join('');
     }
@@ -3118,7 +3185,7 @@ const url = esMovil
         target.scrollIntoView({ behavior: 'smooth' });
       });
 
-      // Tarjetas de categoría
+      // Tarjetas de categoría + desplegable superior + botón ver todas
       el.categoryCards.addEventListener('click', (e) => {
         const btn = e.target.closest('.cat-card-btn');
         if (!btn) return;
@@ -3126,6 +3193,29 @@ const url = esMovil
         renderCategories();
         fetchProductsPage(true);
         document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      el.exploreCategorySelect.addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (!val) return;
+        state.activeCategory = val;
+        renderCategories();
+        fetchProductsPage(true);
+        document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+        e.target.value = '';
+      });
+
+      el.toggleAllCatsBtn.addEventListener('click', () => {
+        state.showAllCategoryCards = !state.showAllCategoryCards;
+        renderCategoryCards();
+      });
+
+      el.categoryFilters.addEventListener('change', (e) => {
+        const sel = e.target.closest('#catalog-category-select');
+        if (!sel) return;
+        state.activeCategory = sel.value || 'Todos';
+        renderCategories();
+        fetchProductsPage(true);
       });
 
       // Carrusel de ofertas (+ Carrito)
