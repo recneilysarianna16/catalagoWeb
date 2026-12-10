@@ -250,7 +250,7 @@
       <nav id="mobile-menu" class="hidden bg-white text-slate-800 border-t border-slate-200 px-4 py-4 shadow-xl">
         <div class="max-w-5xl mx-auto space-y-1.5">
           <a href="#inicio" class="menu-nav-link block px-4 py-2.5 rounded-xl bg-brand text-white font-semibold text-sm">Inicio</a>
-          <a href="#ofertas" class="menu-nav-link block px-4 py-2.5 rounded-xl hover:bg-slate-100 font-medium text-sm">Ofertas especiales</a>
+          <a href="#ofertas" class="menu-nav-link block px-4 py-2.5 rounded-xl hover:bg-slate-100 font-medium text-sm">Entrega inmediata</a>
           <a href="#catalogo" class="menu-nav-link block px-4 py-2.5 rounded-xl hover:bg-slate-100 font-medium text-sm">Todos los productos</a>
           <a href="#faq" class="menu-nav-link block px-4 py-2.5 rounded-xl hover:bg-slate-100 font-medium text-sm">Preguntas frecuentes</a>
 
@@ -311,7 +311,7 @@
               type="button"
               class="px-6 py-3 rounded-full border border-white/60 text-white font-bold text-sm hover:bg-white/10 transition text-center"
             >
-              OFERTAS ESPECIALES
+              ENTREGA INMEDIATA
             </button>
           </div>
         </div>
@@ -333,12 +333,12 @@
       </div>
     </section>
 
-    <!-- PRODUCTOS EN OFERTA (CARRUSEL) -->
+    <!-- PRODUCTOS PARA ENTREGA INMEDIATA (CARRUSEL) -->
     <section id="ofertas" class="max-w-5xl mx-auto px-4 pt-8 pb-4 hidden">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Productos en oferta</h2>
-          <p class="text-xs text-slate-500">Desliza para ver las promociones disponibles</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Entrega inmediata</h2>
+          <p class="text-xs text-slate-500">Productos disponibles para entrega inmediata</p>
         </div>
       </div>
       <div id="offers-carousel" class="flex gap-4 overflow-x-auto no-scrollbar pb-3 snap-x snap-mandatory">
@@ -447,7 +447,7 @@
               <h4 class="font-bold text-white mb-3">Enlaces útiles</h4>
               <ul class="space-y-2 text-slate-400">
                 <li><a href="#inicio" class="hover:text-white transition">Inicio</a></li>
-                <li><a href="#ofertas" class="hover:text-white transition">Promociones</a></li>
+                <li><a href="#ofertas" class="hover:text-white transition">Entrega inmediata</a></li>
                 <li><a href="#catalogo" class="hover:text-white transition">Catálogo</a></li>
                 <li><a href="#faq" class="hover:text-white transition">Preguntas frecuentes</a></li>
               </ul>
@@ -804,7 +804,7 @@
             <div class="sm:col-span-2">
               <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                 <input id="prod-offer" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
-                <span class="text-xs font-semibold text-slate-700">Destacar en la sección de "Productos en oferta"</span>
+                <span class="text-xs font-semibold text-slate-700">Disponible para "Entrega inmediata"</span>
               </label>
             </div>
 
@@ -1227,6 +1227,7 @@
     const STORAGE_DEMO_ORDERS_KEY = 'catalogo_demo_pedidos_v1';
     const STORAGE_OFFLINE_CACHE_KEY = 'catalogo_offline_cache_v1';
     const STORAGE_OFFLINE_QUEUE_KEY = 'catalogo_cola_pedidos_v1';
+    const STORAGE_ORDER_SEQ_KEY = 'catalogo_ultimo_pedido_v1';
 
     let supabaseClient = null;
     const isSupabaseConfigured = Boolean(
@@ -1692,7 +1693,9 @@
             .order('id', { ascending: false })
             .range(from, to);
 
-          if (state.activeCategory !== 'Todos') {
+          if (state.activeCategory === 'Entrega inmediata') {
+            query = query.eq('oferta', true);
+          } else if (state.activeCategory !== 'Todos') {
             query = query.eq('categoria', state.activeCategory);
           }
 
@@ -1716,7 +1719,7 @@
           const allLocal = state.offlineProducts;
           const q = state.searchQuery.trim().toLowerCase();
           const filtered = allLocal.filter((p) => {
-            const matchesCat = state.activeCategory === 'Todos' || p.categoria === state.activeCategory;
+            const matchesCat = state.activeCategory === 'Todos' || (state.activeCategory === 'Entrega inmediata' ? Boolean(p.oferta) : p.categoria === state.activeCategory);
             const matchesSearch = !q || p.nombre.toLowerCase().includes(q) || p.descripcion.toLowerCase().includes(q);
             return matchesCat && matchesSearch;
           });
@@ -1730,7 +1733,7 @@
         const allDemo = state.offlineProducts.length > 0 ? state.offlineProducts : getDemoProductsAll();
         const q = state.searchQuery.trim().toLowerCase();
         const filtered = allDemo.filter((p) => {
-          const matchesCat = state.activeCategory === 'Todos' || p.categoria === state.activeCategory;
+          const matchesCat = state.activeCategory === 'Todos' || (state.activeCategory === 'Entrega inmediata' ? Boolean(p.oferta) : p.categoria === state.activeCategory);
           const matchesSearch = !q || p.nombre.toLowerCase().includes(q) || p.descripcion.toLowerCase().includes(q);
           return matchesCat && matchesSearch;
         });
@@ -2099,7 +2102,7 @@
       const phone = String(CONFIG_TIENDA.whatsapp).replace(/\D/g, '');
 
       el.offersCarousel.innerHTML = offers.map((p) => {
-        const msgPromo = encodeURIComponent(`¡Hola! Quisiera preguntar por la oferta de: *${p.nombre}* (${formatUSD(p.precioUSD)})`);
+        const msgPromo = encodeURIComponent(`¡Hola! Quisiera consultar disponibilidad para entrega inmediata de: *${p.nombre}* (${formatUSD(p.precioUSD)})`);
         return `
           <article class="snap-start shrink-0 w-72 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
             <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden">
@@ -2110,8 +2113,8 @@
                 onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
                 class="w-full h-full object-cover"
               />
-              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold tracking-wide uppercase shadow">
-                Oferta
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold tracking-wide uppercase shadow">
+                Entrega inmediata
               </span>
             </div>
             <div class="p-4 flex-1 flex flex-col">
@@ -2128,7 +2131,7 @@
                   rel="noopener noreferrer"
                   class="flex-1 py-2 px-3 rounded-xl border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-xs font-bold text-center transition"
                 >
-                  Preguntar oferta
+                  Consultar disponibilidad
                 </a>
                 <button
                   type="button"
@@ -2146,7 +2149,8 @@
 
     function renderCategories() {
       const baseCats = state.categories.length ? state.categories : [...new Set(state.products.map((p) => p.categoria))];
-      const uniqueCategories = ['Todos', ...baseCats];
+      const hasImmediate = state.offerProducts && state.offerProducts.length > 0;
+      const uniqueCategories = hasImmediate ? ['Todos', 'Entrega inmediata', ...baseCats] : ['Todos', ...baseCats];
       if (!uniqueCategories.includes(state.activeCategory)) {
         state.activeCategory = 'Todos';
       }
@@ -2176,7 +2180,7 @@
     function getFilteredProducts() {
       const q = state.searchQuery.trim().toLowerCase();
       return state.products.filter((p) => {
-        const matchesCat = state.activeCategory === 'Todos' || p.categoria === state.activeCategory;
+        const matchesCat = state.activeCategory === 'Todos' || (state.activeCategory === 'Entrega inmediata' ? Boolean(p.oferta) : p.categoria === state.activeCategory);
         const matchesSearch = !q || p.nombre.toLowerCase().includes(q) || p.descripcion.toLowerCase().includes(q);
         return matchesCat && matchesSearch;
       });
@@ -2318,7 +2322,7 @@
               <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-xs text-[11px] font-semibold text-slate-700 shadow-xs">
                 ${escapeHTML(product.categoria)}
               </span>
-              ${product.oferta ? `<span class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold uppercase shadow">Oferta</span>` : ''}
+              ${product.oferta ? `<span class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold uppercase shadow">Entrega inmediata</span>` : ''}
             </div>
 
             <div class="p-4 flex-1 flex flex-col">
@@ -2624,13 +2628,37 @@
       document.body.classList.remove('overflow-hidden');
     }
 
-    function generateOrderCode() {
-      const prefix = (CONFIG_TIENDA.nombreTienda || 'PD')
-        .replace(/[^a-zA-Z]/g, '')
-        .slice(0, 2)
-        .toUpperCase() || 'PD';
-      const num = Math.floor(1000 + Math.random() * 9000);
-      return `${prefix}-${num}`;
+    async function getNextOrderNumber() {
+      let lastLocal = 0;
+      try {
+        lastLocal = Number(localStorage.getItem(STORAGE_ORDER_SEQ_KEY) || 0) || 0;
+      } catch (e) {}
+
+      let maxCloud = 0;
+      if (supabaseClient && navigator.onLine) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('pedidos')
+            .select('codigo')
+            .order('id', { ascending: false })
+            .limit(30);
+          if (!error && Array.isArray(data)) {
+            data.forEach((row) => {
+              const raw = String(row.codigo || '').trim();
+              if (/^\d+$/.test(raw)) {
+                const n = Number(raw);
+                if (n > maxCloud) maxCloud = n;
+              }
+            });
+          }
+        } catch (e) {}
+      }
+
+      const nextNum = Math.max(lastLocal, maxCloud) + 1;
+      try {
+        localStorage.setItem(STORAGE_ORDER_SEQ_KEY, String(nextNum));
+      } catch (e) {}
+      return String(nextNum);
     }
 
     async function saveOrderRecord(orderData) {
@@ -2690,7 +2718,7 @@
       const subtotalUSD = state.cart.reduce((sum, item) => sum + item.precioUSD * item.cantidad, 0);
       const totalBs = Number(state.tasaBCV) > 0 ? Number((subtotalUSD * Number(state.tasaBCV)).toFixed(2)) : 0;
       const showBs = Number(state.tasaBCV) > 0;
-      const codigo = generateOrderCode();
+      const codigo = await getNextOrderNumber();
 
       const orderRecord = {
         codigo,
@@ -2825,7 +2853,7 @@ const url = esMovil
               <div class="min-w-0">
                 <h4 class="text-sm font-bold text-slate-900 truncate">
                   ${escapeHTML(p.nombre)}
-                  ${p.oferta ? '<span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-rose-100 text-rose-700">Oferta</span>' : ''}
+                  ${p.oferta ? '<span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-emerald-100 text-emerald-700">Entrega inmediata</span>' : ''}
                 </h4>
                 <p class="text-xs text-slate-500 truncate">
                   ${escapeHTML(p.categoria)} · <strong class="text-slate-800">${formatUSD(p.precioUSD)}</strong>
@@ -3000,8 +3028,13 @@ const url = esMovil
         link.addEventListener('click', () => el.mobileMenu.classList.add('hidden'));
       });
 
-      // Botón ofertas en Hero
+      // Botón Entrega inmediata en Hero: filtra y lleva directo a los disponibles
       el.heroOffersBtn.addEventListener('click', () => {
+        if (state.offerProducts && state.offerProducts.length > 0) {
+          state.activeCategory = 'Entrega inmediata';
+          renderCategories();
+          fetchProductsPage(true);
+        }
         const target = el.ofertasSection.classList.contains('hidden')
           ? document.getElementById('catalogo')
           : el.ofertasSection;
