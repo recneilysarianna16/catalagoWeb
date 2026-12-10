@@ -842,10 +842,23 @@
         </section>
 
         <!-- 3. Inventario actual -->
-        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-          <div class="flex items-center justify-between mb-4">
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-slate-900">Productos en catálogo (<span id="admin-prod-count">0</span>)</h3>
+            <button
+              id="admin-refresh-prods-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition"
+            >
+              ↻ Actualizar lista
+            </button>
           </div>
+          <input
+            id="admin-search-input"
+            type="search"
+            placeholder="Buscar en tu inventario por nombre o categoría..."
+            class="w-full px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+          />
           <ul id="admin-products-list" class="divide-y divide-slate-100"></ul>
         </section>
         </div>
@@ -1275,7 +1288,10 @@
       galleryProduct: null,
       galleryIndex: 0,
       sizePickerProductId: null,
-      sizePickerBtn: null
+      sizePickerBtn: null,
+      adminProducts: [],
+      adminSearchQuery: '',
+      isLoadingAdminProducts: false
     };
 
     const el = {
@@ -1400,6 +1416,8 @@
       saveProductBtn: document.getElementById('save-product-btn'),
       adminProdCount: document.getElementById('admin-prod-count'),
       adminProductsList: document.getElementById('admin-products-list'),
+      adminSearchInput: document.getElementById('admin-search-input'),
+      adminRefreshProdsBtn: document.getElementById('admin-refresh-prods-btn'),
       tabProductsBtn: document.getElementById('tab-products-btn'),
       tabOrdersBtn: document.getElementById('tab-orders-btn'),
       adminTabProducts: document.getElementById('admin-tab-products'),
@@ -1829,6 +1847,7 @@
         ? 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-brand text-white transition flex items-center justify-center gap-1.5'
         : 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1.5';
 
+      if (isProducts && state.adminProducts.length === 0) loadAdminProducts();
       if (!isProducts) loadAdminOrders();
     }
 
@@ -2816,7 +2835,11 @@ const url = esMovil
         el.demoBanner.classList.remove('hidden');
       }
 
-      renderAdminProducts();
+      if (state.adminUser || !supabaseClient) {
+        loadAdminProducts();
+      } else {
+        renderAdminProducts();
+      }
     }
 
     function showStoreView() {
@@ -2832,14 +2855,68 @@ const url = esMovil
       renderProducts();
     }
 
+    async function loadAdminProducts() {
+      if (state.isLoadingAdminProducts) return;
+      state.isLoadingAdminProducts = true;
+      if (state.adminProducts.length === 0) {
+        el.adminProductsList.innerHTML = '<li class="py-6 text-center text-xs text-slate-500">Cargando todos los productos...</li>';
+      }
+
+      if (supabaseClient && navigator.onLine) {
+        try {
+          const allRows = [];
+          let from = 0;
+          const step = 1000;
+          while (true) {
+            const { data, error } = await supabaseClient
+              .from('productos')
+              .select('*')
+              .order('id', { ascending: false })
+              .range(from, from + step - 1);
+            if (error) throw error;
+            if (!data || data.length === 0) break;
+            allRows.push(...data);
+            if (data.length < step) break;
+            from += step;
+          }
+          state.adminProducts = allRows.map(normalizeProduct);
+        } catch (err) {
+          if (state.adminProducts.length === 0) {
+            state.adminProducts = state.offlineProducts.length ? [...state.offlineProducts] : [...state.products];
+          }
+          showToast('No se pudieron cargar todos los productos; usando copia local');
+        } finally {
+          state.isLoadingAdminProducts = false;
+        }
+      } else {
+        state.adminProducts = state.offlineProducts.length ? [...state.offlineProducts] : getDemoProductsAll();
+        state.isLoadingAdminProducts = false;
+      }
+
+      renderAdminProducts();
+    }
+
     function renderAdminProducts() {
-      el.adminProdCount.textContent = state.products.length;
-      if (state.products.length === 0) {
-        el.adminProductsList.innerHTML = '<li class="py-6 text-center text-xs text-slate-500">No hay productos registrados todavía.</li>';
+      const list = state.adminProducts.length > 0 ? state.adminProducts : state.products;
+      el.adminProdCount.textContent = list.length;
+
+      const q = (state.adminSearchQuery || '').trim().toLowerCase();
+      const filtered = q
+        ? list.filter((p) =>
+            p.nombre.toLowerCase().includes(q) ||
+            p.categoria.toLowerCase().includes(q)
+          )
+        : list;
+
+      if (filtered.length === 0) {
+        const msg = q
+          ? 'No se encontraron productos con esa búsqueda.'
+          : 'No hay productos registrados todavía.';
+        el.adminProductsList.innerHTML = `<li class="py-6 text-center text-xs text-slate-500">${msg}</li>`;
         return;
       }
 
-      el.adminProductsList.innerHTML = state.products.map((p) => {
+      el.adminProductsList.innerHTML = filtered.map((p) => {
         const isConfirming = state.confirmDeleteId === p.id;
         return `
           <li class="py-3 flex items-center justify-between gap-3">
@@ -3370,6 +3447,15 @@ const url = esMovil
 
       el.cancelEditBtn.addEventListener('click', resetProductForm);
 
+      el.adminSearchInput.addEventListener('input', (e) => {
+        state.adminSearchQuery = e.target.value;
+        renderAdminProducts();
+      });
+
+      el.adminRefreshProdsBtn.addEventListener('click', () => {
+        loadAdminProducts();
+      });
+
       // Guardar / Editar Producto
       el.productForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -3417,8 +3503,11 @@ const url = esMovil
             if (editId) {
               const idx = state.products.findIndex((p) => p.id === editId);
               if (idx !== -1) state.products[idx] = normalized;
+              const aIdx = state.adminProducts.findIndex((p) => p.id === editId);
+              if (aIdx !== -1) state.adminProducts[aIdx] = normalized;
             } else {
               state.products.unshift(normalized);
+              state.adminProducts.unshift(normalized);
               state.totalProductsCount = (state.totalProductsCount || 0) + 1;
             }
             if (normalized.categoria && !state.categories.includes(normalized.categoria)) {
@@ -3474,7 +3563,8 @@ const url = esMovil
       el.adminProductsList.addEventListener('click', async (e) => {
         const editBtn = e.target.closest('.admin-edit-btn');
         if (editBtn) {
-          const prod = state.products.find((p) => p.id === Number(editBtn.dataset.editId));
+          const prod = state.adminProducts.find((p) => p.id === Number(editBtn.dataset.editId))
+            || state.products.find((p) => p.id === Number(editBtn.dataset.editId));
           if (prod) fillProductForm(prod);
           return;
         }
@@ -3493,7 +3583,11 @@ const url = esMovil
             try {
               const { error } = await supabaseClient.from('productos').delete().eq('id', id);
               if (error) throw error;
+              state.adminProducts = state.adminProducts.filter((p) => p.id !== id);
+              state.products = state.products.filter((p) => p.id !== id);
+              state.pageCache = {};
               showToast('Producto eliminado');
+              renderAdminProducts();
               await loadStoreData();
             } catch (err) {
               showToast(`Error: ${err.message}`);
