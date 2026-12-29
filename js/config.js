@@ -7,7 +7,7 @@ const CONFIG_TIENDA = {
   instagram: 'Ari_Fashion',   // Pega tu enlace completo (https://instagram.com/...) o tu usuario sin '@'
   tasaBCV: 46.50,               // Tasa de respaldo si falla la API o si desactivas la automática
   tasaBCVAutomatica: true,      // true = actualiza sola cada día desde DolarApi BCV | false = manual
-  colorPrincipal: '#BE185D',    // Color de tu marca
+  colorPrincipal: '#3F0820',    // Color de tu marca
 
   // Ocultar acceso al panel de administrador en la tienda pública:
   // false = Oculto para clientes (solo entras escribiendo #admin al final de la URL)
