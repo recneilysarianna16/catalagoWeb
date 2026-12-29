@@ -86,7 +86,7 @@ input.option-radio:checked + .option-pill {
 
 /* Respaldo visual sin internet cuando Tailwind CDN no está disponible (ej. file:///) */
 .no-tailwind *, .no-tailwind *::before, .no-tailwind *::after { box-sizing: border-box; }
-.no-tailwind body { margin: 0; background: #C9BBD8; color: #3F0820; line-height: 1.5; }
+.no-tailwind body { margin: 0; background: #dfd6e8; color: #3F0820; line-height: 1.5; }
 .no-tailwind .hidden { display: none !important; }
 .no-tailwind .block { display: block; }
 .no-tailwind .inline-block { display: inline-block; }
