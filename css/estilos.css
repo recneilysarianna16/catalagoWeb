@@ -1,241 +1,332 @@
 :root {
-  --brand-color: #3F0820;
-  --brand-hover: #2c0516;
-  --brand-soft: rgba(63, 8, 32, 0.12);
-  --brand-border: rgba(63, 8, 32, 0.35);
-  --surface-lilac: #C9BBD8;
-  --surface-lilac-soft: #dfd6e8;
-  --accent-velvet: #52AE4C;
-  --accent-velvet-hover: #42923d;
+  --bg-page: #C9BBD8;
+  --bg-surface: #D8CCE5;
+  --bg-surface-elevated: #E4DAEE;
+  --ink-primary: #3F0820;
+  --ink-secondary: #5D2C41;
+  --accent: #52AE4C;
+  --accent-hover: #43963E;
+  --accent-ink: #FFFFFF;
+  --border-soft: rgba(63, 8, 32, 0.22);
+  --shadow-soft: 0 10px 26px rgba(63, 8, 32, 0.12);
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
 body {
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.bg-brand {
-  background-color: var(--brand-color);
-}
-.bg-brand:hover {
-  background-color: var(--brand-hover);
-}
-.bg-brand-soft {
-  background-color: var(--brand-soft);
-}
-.text-brand {
-  color: var(--brand-color);
-}
-.border-brand {
-  border-color: var(--brand-color);
-}
-.ring-brand:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--brand-soft);
-  border-color: var(--brand-color);
-}
-input.option-radio:checked + .option-pill {
-  border-color: var(--brand-color);
-  background-color: var(--brand-soft);
-  color: var(--brand-color);
-  font-weight: 700;
-  box-shadow: 0 0 0 1px var(--brand-color);
-}
-
-.hero-gradient {
-  background: linear-gradient(135deg, #3F0820 0%, #5b1433 52%, #C9BBD8 145%);
-}
-
-.surface-lilac {
-  background-color: var(--surface-lilac);
-}
-
-.surface-lilac-soft {
-  background-color: var(--surface-lilac-soft);
-}
-
-.bg-velvet {
-  background-color: var(--accent-velvet);
-}
-.bg-velvet:hover {
-  background-color: var(--accent-velvet-hover);
-}
-.text-velvet {
-  color: var(--accent-velvet);
-}
-.border-velvet {
-  border-color: var(--accent-velvet);
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-@keyframes pop {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.06); }
-  100% { transform: scale(1); }
-}
-.animate-pop {
-  animation: pop 0.25s ease-out;
-}
-
-/* Respaldo visual sin internet cuando Tailwind CDN no está disponible (ej. file:///) */
-.no-tailwind *, .no-tailwind *::before, .no-tailwind *::after { box-sizing: border-box; }
-.no-tailwind body { margin: 0; background: #dfd6e8; color: #3F0820; line-height: 1.5; }
-.no-tailwind .hidden { display: none !important; }
-.no-tailwind .block { display: block; }
-.no-tailwind .inline-block { display: inline-block; }
-.no-tailwind .flex { display: flex; }
-.no-tailwind .inline-flex { display: inline-flex; }
-.no-tailwind .grid { display: grid; }
-.no-tailwind .flex-col { flex-direction: column; }
-.no-tailwind .flex-wrap { flex-wrap: wrap; }
-.no-tailwind .flex-1 { flex: 1 1 0%; }
-.no-tailwind .shrink-0 { flex-shrink: 0; }
-.no-tailwind .items-center { align-items: center; }
-.no-tailwind .items-start { align-items: flex-start; }
-.no-tailwind .items-baseline { align-items: baseline; }
-.no-tailwind .justify-between { justify-content: space-between; }
-.no-tailwind .justify-center { justify-content: center; }
-.no-tailwind .gap-1\.5 { gap: 0.375rem; }
-.no-tailwind .gap-2 { gap: 0.5rem; }
-.no-tailwind .gap-3 { gap: 0.75rem; }
-.no-tailwind .gap-4 { gap: 1rem; }
-.no-tailwind .gap-6 { gap: 1.5rem; }
-.no-tailwind .max-w-5xl { max-width: 64rem; margin-left: auto; margin-right: auto; }
-.no-tailwind .max-w-md { max-width: 28rem; width: 100%; }
-.no-tailwind .w-full { width: 100%; }
-.no-tailwind .h-full { height: 100%; }
-.no-tailwind .w-9 { width: 2.25rem; }
-.no-tailwind .h-9 { height: 2.25rem; }
-.no-tailwind .w-5 { width: 1.25rem; }
-.no-tailwind .h-5 { height: 1.25rem; }
-.no-tailwind .w-72 { width: 18rem; }
-.no-tailwind .p-2 { padding: 0.5rem; }
-.no-tailwind .p-4 { padding: 1rem; }
-.no-tailwind .p-5 { padding: 1.25rem; }
-.no-tailwind .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
-.no-tailwind .px-4 { padding-left: 1rem; padding-right: 1rem; }
-.no-tailwind .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
-.no-tailwind .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
-.no-tailwind .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-.no-tailwind .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
-.no-tailwind .py-12 { padding-top: 3rem; padding-bottom: 3rem; }
-.no-tailwind .mt-1 { margin-top: 0.25rem; }
-.no-tailwind .mt-2 { margin-top: 0.5rem; }
-.no-tailwind .mt-3 { margin-top: 0.75rem; }
-.no-tailwind .mt-4 { margin-top: 1rem; }
-.no-tailwind .mt-6 { margin-top: 1.5rem; }
-.no-tailwind .mb-3 { margin-bottom: 0.75rem; }
-.no-tailwind .mb-4 { margin-bottom: 1rem; }
-.no-tailwind .rounded-xl { border-radius: 0.75rem; }
-.no-tailwind .rounded-2xl { border-radius: 1rem; }
-.no-tailwind .rounded-full { border-radius: 9999px; }
-.no-tailwind .border { border: 1px solid #b5a3c9; }
-.no-tailwind .bg-white { background-color: #ffffff; }
-.no-tailwind .bg-slate-900\/95 { background-color: #3F0820; }
-.no-tailwind .bg-slate-900 { background-color: #3F0820; }
-.no-tailwind .bg-slate-100 { background-color: #dfd6e8; }
-.no-tailwind .text-white { color: #ffffff; }
-.no-tailwind .text-slate-900 { color: #3F0820; }
-.no-tailwind .text-slate-700 { color: #4d1930; }
-.no-tailwind .text-slate-600 { color: #5b2d43; }
-.no-tailwind .text-slate-500 { color: #675274; }
-.no-tailwind .text-slate-300 { color: #dfd6e8; }
-.no-tailwind .text-emerald-600 { color: #52AE4C; }
-.no-tailwind .text-emerald-400 { color: #79c974; }
-.no-tailwind .font-bold { font-weight: 700; }
-.no-tailwind .font-extrabold { font-weight: 800; }
-.no-tailwind .font-semibold { font-weight: 600; }
-.no-tailwind .text-xs { font-size: 0.75rem; }
-.no-tailwind .text-sm { font-size: 0.875rem; }
-.no-tailwind .text-base { font-size: 1rem; }
-.no-tailwind .text-lg { font-size: 1.125rem; }
-.no-tailwind .text-3xl { font-size: 1.875rem; }
-.no-tailwind .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.no-tailwind .overflow-hidden { overflow: hidden; }
-.no-tailwind .overflow-x-auto { overflow-x: auto; }
-.no-tailwind .overflow-y-auto { overflow-y: auto; }
-.no-tailwind .object-cover { object-fit: cover; }
-.no-tailwind .sticky { position: sticky; top: 0; z-index: 30; }
-.no-tailwind .fixed { position: fixed; }
-.no-tailwind .inset-0 { inset: 0; }
-.no-tailwind .relative { position: relative; }
-.no-tailwind .absolute { position: absolute; }
-.no-tailwind .z-40 { z-index: 40; }
-.no-tailwind .z-50 { z-index: 50; }
-.no-tailwind .bottom-5 { bottom: 1.25rem; }
-.no-tailwind .right-4 { right: 1rem; }
-.no-tailwind header a { color: inherit; text-decoration: none; }
-.no-tailwind button { cursor: pointer; font-family: inherit; }
-.no-tailwind input, .no-tailwind select, .no-tailwind textarea {
-  font-family: inherit; border: 1px solid #b5a3c9; border-radius: 0.75rem; padding: 0.5rem 0.75rem; background: #fff;
-}
-.no-tailwind #products-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem;
-}
-.no-tailwind #category-cards {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem;
-}
-.no-tailwind #offers-carousel { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 0.5rem; }
-.no-tailwind #products-grid img, .no-tailwind #offers-carousel img {
-  width: 100%; height: 210px; object-fit: cover; display: block; background: #dfd6e8;
-}
-.no-tailwind #cart-modal {
-  position: fixed; inset: 0; z-index: 50; background: rgba(63, 8, 32, 0.65);
-  display: flex; align-items: center; justify-content: center; padding: 1rem;
-}
-.no-tailwind #cart-modal > div {
-  background: #fff; border-radius: 1.25rem; max-width: 30rem; width: 100%; max-height: 90vh; overflow-y: auto; padding: 1.25rem;
-}
-.no-tailwind #floating-cart-btn {
-  position: fixed; bottom: 1.25rem; right: 1rem; z-index: 40;
-  padding: 0.75rem 1.15rem; border-radius: 9999px; color: #fff; border: none; box-shadow: 0 10px 25px rgba(63,8,32,0.28);
-}
-.no-tailwind footer { background: #3F0820; color: #dfd6e8; padding: 2.5rem 1rem; margin-top: 3rem; }
-/* Compaginación visual de #admin-view con la paleta Lilac / Deep Plum / Velvet Green */
-#admin-view {
+  margin: 0;
+  padding: 0;
   background-color: var(--bg-page);
   color: var(--ink-primary);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
+header,
+.header,
+.navbar,
+.topbar,
 #admin-view header {
   background-color: var(--bg-surface-elevated);
-  border-color: var(--border-soft);
-}
-
-#admin-view section,
-#admin-view #admin-login-box,
-#admin-view #admin-dashboard > div > div.bg-white {
-  background-color: var(--bg-surface);
-  border-color: var(--border-soft);
   color: var(--ink-primary);
+  border-bottom: 1px solid var(--border-soft);
 }
 
-#admin-view input,
-#admin-view select,
-#admin-view textarea {
+.card,
+.product-card,
+.panel,
+.modal,
+.modal-content,
+.drawer,
+#admin-view section,
+#admin-view #admin-login-box {
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
+}
+
+input,
+select,
+textarea,
+.search-input {
   background-color: var(--bg-surface-elevated);
   color: var(--ink-primary);
-  border-color: var(--border-soft);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
 }
 
+button,
+.btn,
+.btn-primary,
+.btn-whatsapp,
+.badge-accent,
+.chip-active,
 #admin-view .bg-brand,
 #admin-view #login-submit-btn,
-#admin-view #save-product-btn,
-#admin-view #tab-products-btn.bg-brand {
+#admin-view #save-product-btn {
   background-color: var(--accent);
   color: var(--accent-ink);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  cursor: pointer;
 }
 
+button:hover,
+.btn:hover,
+.btn-primary:hover,
+.btn-whatsapp:hover,
 #admin-view .bg-brand:hover,
 #admin-view #login-submit-btn:hover,
 #admin-view #save-product-btn:hover {
   background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
+```[cite: 3, 7, 8]
 
+### 2. `sw.js` (copiar y pegar completo)
+
+```javascript
+const CACHE_NAME = 'ari-fashion-offline-v11';
+const ASSETS = [
+  './',
+  './index.html',
+  './css/estilos.css',
+  './js/app.js',
+  './js/config.js',
+  './js/datos.js',
+  './js/ui.js',
+  './js/admin.js'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request).then((response) => {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        return response;
+      });
+    })
+  );
+});
+```[cite: 3, 4, 6]
+
+### 3. `index.html` — bloque del panel admin (pegar dentro de `<body>`)
+
+```html
+<div id="admin-view" class="hidden min-h-screen pb-12">
+  <header class="border-b sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div>
+        <h2 class="text-base sm:text-lg font-bold truncate">Administrador de Catálogo</h2>
+        <p id="admin-mode-label" class="text-xs truncate">Conectando...</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="admin-logout-btn" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold">
+          Cerrar sesión
+        </button>
+        <button id="back-to-store-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold">
+          ← Ver tienda
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-4xl mx-auto px-4 py-6">
+    <section id="admin-login-box" class="hidden max-w-md mx-auto rounded-2xl p-6">
+      <h3 class="text-lg font-bold mb-1">Iniciar sesión</h3>
+      <p class="text-xs mb-5">Ingresa con tu usuario administrador creado en Supabase.</p>
+      <form id="admin-login-form" class="space-y-4">
+        <div>
+          <label for="admin-email" class="block text-xs font-semibold mb-1">Correo electrónico</label>
+          <input id="admin-email" type="email" required placeholder="admin@tutienda.com" class="w-full px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label for="admin-password" class="block text-xs font-semibold mb-1">Contraseña</label>
+          <input id="admin-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 text-sm" />
+        </div>
+        <p id="login-error" class="hidden text-xs font-medium"></p>
+        <button id="login-submit-btn" type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-bold">
+          Entrar al panel
+        </button>
+      </form>
+    </section>
+
+    <div id="admin-dashboard" class="hidden space-y-6">
+      <div id="demo-banner" class="hidden rounded-2xl p-4 text-xs sm:text-sm">
+        <p class="font-bold mb-1">Modo Demo Local activo</p>
+        <p>Los cambios se guardan en este navegador hasta configurar Supabase.</p>
+      </div>
+
+      <section class="rounded-2xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">Productos en catálogo (<span id="admin-prod-count">0</span>)</h3>
+          <button id="admin-refresh-prods-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold">
+            ↻ Actualizar lista
+          </button>
+        </div>
+        <input id="admin-search-input" type="search" placeholder="Buscar por nombre o categoría..." class="w-full px-3.5 py-2 text-xs sm:text-sm" />
+        <ul id="admin-products-list" class="divide-y"></ul>
+      </section>
+    </div>
+  </div>
+</div>
+```[cite: 6, 8]
+
+### 4. `js/admin.js` (copiar y pegar completo)
+
+```javascript
+(() => {
+  const supabaseClient = window.supabaseClient || null;
+  const state = window.state || { adminUser: null, adminProducts: [], products: [], adminSearchQuery: '' };
+  const el = {
+    storeView: document.getElementById('store-view'),
+    adminView: document.getElementById('admin-view'),
+    adminModeLabel: document.getElementById('admin-mode-label'),
+    adminLoginBox: document.getElementById('admin-login-box'),
+    adminDashboard: document.getElementById('admin-dashboard'),
+    adminLogoutBtn: document.getElementById('admin-logout-btn'),
+    backToStoreBtn: document.getElementById('back-to-store-btn'),
+    openAdminBtn: document.getElementById('open-admin-btn'),
+    demoBanner: document.getElementById('demo-banner'),
+    adminLoginForm: document.getElementById('admin-login-form'),
+    adminEmail: document.getElementById('admin-email'),
+    adminPassword: document.getElementById('admin-password'),
+    loginError: document.getElementById('login-error'),
+    adminProdCount: document.getElementById('admin-prod-count'),
+    adminProductsList: document.getElementById('admin-products-list'),
+    adminSearchInput: document.getElementById('admin-search-input'),
+    adminRefreshProdsBtn: document.getElementById('admin-refresh-prods-btn')
+  };
+
+  async function showAdminView() {
+    el.storeView?.classList.add('hidden');
+    el.adminView?.classList.remove('hidden');
+    window.location.hash = 'admin';
+
+    if (supabaseClient?.auth) {
+      el.demoBanner?.classList.add('hidden');
+      const { data } = await supabaseClient.auth.getSession();
+      state.adminUser = data?.session?.user || null;
+
+      if (state.adminUser) {
+        el.adminModeLabel.textContent = `Conectado como ${state.adminUser.email}`;
+        el.adminLoginBox.classList.add('hidden');
+        el.adminDashboard.classList.remove('hidden');
+        el.adminLogoutBtn.classList.remove('hidden');
+        await loadAdminProducts();
+      } else {
+        el.adminModeLabel.textContent = 'Base de datos Supabase';
+        el.adminLoginBox.classList.remove('hidden');
+        el.adminDashboard.classList.add('hidden');
+        el.adminLogoutBtn.classList.add('hidden');
+      }
+    } else {
+      el.adminModeLabel.textContent = 'Modo Demo Local';
+      el.adminLoginBox.classList.add('hidden');
+      el.adminDashboard.classList.remove('hidden');
+      el.adminLogoutBtn.classList.add('hidden');
+      el.demoBanner?.classList.remove('hidden');
+      renderAdminProducts();
+    }
+  }
+
+  function showStoreView() {
+    el.adminView?.classList.add('hidden');
+    el.storeView?.classList.remove('hidden');
+    if (window.location.hash === '#admin') {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }
+
+  async function loadAdminProducts() {
+    if (!supabaseClient) return renderAdminProducts();
+    const { data, error } = await supabaseClient.from('productos').select('*').order('id', { ascending: false });
+    if (!error && Array.isArray(data)) state.adminProducts = data;
+    renderAdminProducts();
+  }
+
+  function renderAdminProducts() {
+    const base = state.adminProducts.length ? state.adminProducts : state.products;
+    const q = (el.adminSearchInput?.value || '').trim().toLowerCase();
+    const items = q
+      ? base.filter((p) => String(p.nombre || '').toLowerCase().includes(q) || String(p.categoria || '').toLowerCase().includes(q))
+      : base;
+
+    if (el.adminProdCount) el.adminProdCount.textContent = items.length;
+    if (!el.adminProductsList) return;
+
+    el.adminProductsList.innerHTML = items.length
+      ? items.map((p) => `<li class="py-3 flex justify-between gap-3"><span>${p.nombre || 'Producto'}</span><strong>${p.precio_usd ?? p.precioUSD ?? ''}</strong></li>`).join('')
+      : '<li class="py-6 text-center text-xs">No hay productos registrados todavía.</li>';
+  }
+
+  el.openAdminBtn?.addEventListener('click', showAdminView);
+  el.backToStoreBtn?.addEventListener('click', showStoreView);
+  el.adminRefreshProdsBtn?.addEventListener('click', loadAdminProducts);
+  el.adminSearchInput?.addEventListener('input', renderAdminProducts);
+
+  el.adminLoginForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!supabaseClient?.auth) return;
+    el.loginError.classList.add('hidden');
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: el.adminEmail.value.trim(),
+      password: el.adminPassword.value
+    });
+    if (error) {
+      el.loginError.textContent = 'Correo o contraseña incorrectos.';
+      el.loginError.classList.remove('hidden');
+      return;
+    }
+    state.adminUser = data.user;
+    await showAdminView();
+  });
+
+  el.adminLogoutBtn?.addEventListener('click', async () => {
+    if (supabaseClient?.auth) await supabaseClient.auth.signOut();
+    state.adminUser = null;
+    await showAdminView();
+  });
+
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#admin') showAdminView();
+    else showStoreView();
+  });
+
+  if (window.location.hash === '#admin') showAdminView();
+})();
+```[cite: 3, 6, 8]
+
+### Qué hacer con esos 4 bloques
+1. Pega el bloque 1 en `css/estilos.css`, el bloque 2 en `sw.js`, el bloque 3 en `index.html` y crea `js/admin.js` con el bloque 4[cite: 3, 6, 8].
+2. Sube esos cambios a `catalagoWeb` en GitHub y en el navegador haz **Ctrl+Shift+R** (o **Unregister** del SW en `F12 → Application`)[cite: 4, 6].
