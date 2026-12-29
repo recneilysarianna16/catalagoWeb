@@ -1,7 +1,12 @@
-const CACHE_NAME = 'ari-fashion-offline-v9';
+const CACHE_NAME = 'ari-fashion-offline-v10';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './css/estilos.css',
+  './js/config.js',
+  './js/datos.js',
+  './js/ui.js',
+  './js/app.js',
   'https://cdn.tailwindcss.com/3.4.17',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js'
 ];
