@@ -7,7 +7,7 @@ const CONFIG_TIENDA = {
   instagram: 'Ari_Fashion',   // Pega tu enlace completo (https://instagram.com/...) o tu usuario sin '@'
   tasaBCV: 46.50,               // Tasa de respaldo si falla la API o si desactivas la automática
   tasaBCVAutomatica: true,      // true = actualiza sola cada día desde DolarApi BCV | false = manual
-  colorPrincipal: '#3F0820',    // Color de tu marca
+  colorPrincipal: '#3F0820',    // Deep Plum (acento de marca); Lilac #C9BBD8 y Velvet Green #52AE4C en UI
 
   // Ocultar acceso al panel de administrador en la tienda pública:
   // false = Oculto para clientes (solo entras escribiendo #admin al final de la URL)
@@ -51,7 +51,7 @@ const CONFIG_TIENDA = {
       oferta: true,
       descripcion: 'Algodón peinado 100% de alto gramaje, corte relajado y cuello acanalado.',
       tallas: ['S', 'M', 'L', 'XL'],
-      imagen: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f1f5f9"/><path d="M135 70 L170 55 Q200 72 230 55 L265 70 L305 115 L275 142 L255 122 L255 245 L145 245 L145 122 L125 142 L95 115 Z" fill="#0f766e" stroke="#0d5c56" stroke-width="4" stroke-linejoin="round"/><path d="M170 55 Q200 82 230 55" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.5"/></svg>')
+      imagen: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#dfd6e8"/><path d="M135 70 L170 55 Q200 72 230 55 L265 70 L305 115 L275 142 L255 122 L255 245 L145 245 L145 122 L125 142 L95 115 Z" fill="#3F0820" stroke="#2c0516" stroke-width="4" stroke-linejoin="round"/><path d="M170 55 Q200 82 230 55" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.5"/></svg>')
     },
     {
       id: 2,
@@ -71,7 +71,7 @@ const CONFIG_TIENDA = {
       oferta: true,
       descripcion: 'Denim rígido de 12 oz con lavado clásico y tiro medio cómodo.',
       tallas: ['28', '30', '32', '34'],
-      imagen: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f1f5f9"/><path d="M145 50 L255 50 L265 255 L212 255 L200 135 L188 255 L135 255 Z" fill="#1e3a8a" stroke="#172554" stroke-width="4" stroke-linejoin="round"/><line x1="145" y1="72" x2="255" y2="72" stroke="#93c5fd" stroke-width="2" stroke-dasharray="5,4"/><line x1="200" y1="50" x2="200" y2="105" stroke="#93c5fd" stroke-width="2"/></svg>')
+      imagen: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#dfd6e8"/><path d="M145 50 L255 50 L265 255 L212 255 L200 135 L188 255 L135 255 Z" fill="#1e3a8a" stroke="#172554" stroke-width="4" stroke-linejoin="round"/><line x1="145" y1="72" x2="255" y2="72" stroke="#93c5fd" stroke-width="2" stroke-dasharray="5,4"/><line x1="200" y1="50" x2="200" y2="105" stroke="#93c5fd" stroke-width="2"/></svg>')
     },
     {
       id: 4,
@@ -91,7 +91,7 @@ const CONFIG_TIENDA = {
       oferta: true,
       descripcion: 'Sarga de algodón lavada con visera curva y hebilla metálica ajustable.',
       tallas: ['Única'],
-      imagen: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f1f5f9"/><path d="M115 175 C115 105 265 105 265 175 Z" fill="#0f172a"/><path d="M115 175 Q225 190 315 198 Q235 215 115 190 Z" fill="#334155"/><circle cx="190" cy="118" r="5" fill="#475569"/></svg>')
+      imagen: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#dfd6e8"/><path d="M115 175 C115 105 265 105 265 175 Z" fill="#3F0820"/><path d="M115 175 Q225 190 315 198 Q235 215 115 190 Z" fill="#5b1433"/><circle cx="190" cy="118" r="5" fill="#C9BBD8"/></svg>')
     },
     {
       id: 6,
@@ -108,13 +108,13 @@ const CONFIG_TIENDA = {
 
 const FALLBACK_IMAGE = 'data:image/svg+xml;utf8,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">' +
-  '<rect width="400" height="300" fill="#f1f5f9"/>' +
-  '<g fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
+  '<rect width="400" height="300" fill="#dfd6e8"/>' +
+  '<g fill="none" stroke="#675274" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
   '<rect x="145" y="95" width="110" height="90" rx="10"/>' +
   '<circle cx="178" cy="126" r="9"/>' +
   '<path d="M145 170 L180 140 L210 165 L230 148 L255 170"/>' +
   '</g>' +
-  '<text x="200" y="218" text-anchor="middle" fill="#64748b" font-family="sans-serif" font-size="14" font-weight="600">Imagen no disponible</text>' +
+  '<text x="200" y="218" text-anchor="middle" fill="#3F0820" font-family="sans-serif" font-size="14" font-weight="600">Imagen no disponible</text>' +
   '</svg>'
 );
 
