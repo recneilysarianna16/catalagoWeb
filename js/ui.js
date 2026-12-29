@@ -138,7 +138,7 @@ let toastTimer = null;
 
 function applyBrandTheme(hexColor) {
   const root = document.documentElement;
-  const cleanHex = /^#[0-9A-Fa-f]{6}$/.test(hexColor) ? hexColor : '#0F766E';
+  const cleanHex = /^#[0-9A-Fa-f]{6}$/.test(hexColor) ? hexColor : '#3F0820';
   const r = parseInt(cleanHex.slice(1, 3), 16);
   const g = parseInt(cleanHex.slice(3, 5), 16);
   const b = parseInt(cleanHex.slice(5, 7), 16);
@@ -255,15 +255,15 @@ function renderCategoryCards() {
       <button
         type="button"
         data-jump-category="${escapeHTML(cat)}"
-        class="cat-card-btn bg-white rounded-2xl border border-slate-200 p-4 text-center shadow-xs hover:shadow-md hover:border-brand transition group"
+        class="cat-card-btn bg-white rounded-2xl border border-[#C9BBD8] p-4 text-center shadow-xs hover:shadow-md hover:border-brand transition group"
       >
         <div class="w-9 h-9 mx-auto mb-2 rounded-xl bg-brand-soft text-brand flex items-center justify-center group-hover:scale-105 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
           </svg>
         </div>
-        <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHTML(cat)}</h3>
-        <p class="text-[11px] text-slate-500 mt-0.5">${count} ${count === 1 ? 'producto' : 'productos'}</p>
+        <h3 class="text-xs sm:text-sm font-bold text-[#3F0820] truncate">${escapeHTML(cat)}</h3>
+        <p class="text-[11px] text-[#675274] mt-0.5">${count} ${count === 1 ? 'producto' : 'productos'}</p>
       </button>
     `;
   }).join('');
@@ -291,8 +291,8 @@ function renderOffersCarousel() {
   el.offersCarousel.innerHTML = offers.map((p) => {
     const msgPromo = encodeURIComponent(`¡Hola! Quisiera consultar disponibilidad para entrega inmediata de: *${p.nombre}* (${formatUSD(p.precioUSD)})`);
     return `
-      <article class="snap-start shrink-0 w-72 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
-        <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden">
+      <article class="snap-start shrink-0 w-72 bg-white rounded-2xl border border-[#C9BBD8] shadow-xs overflow-hidden flex flex-col">
+        <div class="relative aspect-[4/3] bg-[#dfd6e8] overflow-hidden">
           <img
             src="${escapeHTML(p.imagen)}"
             alt="${escapeHTML(p.nombre)}"
@@ -300,23 +300,23 @@ function renderOffersCarousel() {
             onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
             class="w-full h-full object-cover"
           />
-          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold tracking-wide uppercase shadow">
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#52AE4C] text-white text-[10px] font-extrabold tracking-wide uppercase shadow">
             Entrega inmediata
           </span>
         </div>
         <div class="p-4 flex-1 flex flex-col">
-          <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHTML(p.nombre)}</h3>
-          <p class="mt-1 text-xs text-slate-500 line-clamp-2 flex-1">${escapeHTML(p.descripcion)}</p>
+          <h3 class="text-sm font-bold text-[#3F0820] truncate">${escapeHTML(p.nombre)}</h3>
+          <p class="mt-1 text-xs text-[#675274] line-clamp-2 flex-1">${escapeHTML(p.descripcion)}</p>
           <div class="mt-3 flex items-baseline justify-between">
-            <span class="text-lg font-extrabold text-emerald-600">${formatUSD(p.precioUSD)}</span>
-            ${Number(state.tasaBCV) > 0 ? `<span class="text-xs text-slate-500">${formatBs(p.precioUSD)}</span>` : ''}
+            <span class="text-lg font-extrabold text-[#3F0820]">${formatUSD(p.precioUSD)}</span>
+            ${Number(state.tasaBCV) > 0 ? `<span class="text-xs text-[#675274]">${formatBs(p.precioUSD)}</span>` : ''}
           </div>
           <div class="mt-3 flex gap-2">
             <a
               href="https://wa.me/${phone}?text=${msgPromo}"
               target="_blank"
               rel="noopener noreferrer"
-              class="flex-1 py-2 px-3 rounded-xl border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-xs font-bold text-center transition"
+              class="flex-1 py-2 px-3 rounded-xl border border-[#52AE4C] text-[#3f8a3b] hover:bg-[#52AE4C]/10 text-xs font-bold text-center transition"
             >
               Consultar disponibilidad
             </a>
@@ -347,7 +347,7 @@ function renderCategories() {
     const isActive = state.activeCategory === cat;
     const classes = isActive
       ? 'bg-brand text-white border-brand shadow-sm'
-      : 'bg-slate-100 text-slate-600 border-transparent hover:bg-slate-200';
+      : 'bg-[#dfd6e8]/65 text-[#3F0820] border-transparent hover:bg-[#C9BBD8]/70';
     return `
       <button
         type="button"
@@ -362,7 +362,7 @@ function renderCategories() {
   const isDropdownSelected = !quickPills.includes(state.activeCategory);
   const selectCls = isDropdownSelected
     ? 'border-brand bg-brand-soft text-brand font-bold'
-    : 'border-slate-200 bg-slate-50 text-slate-700 font-semibold';
+    : 'border-[#C9BBD8] bg-[#dfd6e8]/45 text-[#3F0820] font-semibold';
 
   const selectHtml = `
     <select
@@ -408,7 +408,7 @@ function renderPagination(totalItems, totalPages) {
       type="button"
       data-page="${cur - 1}"
       ${prevDisabled ? 'disabled' : ''}
-      class="pag-btn px-3.5 py-2 text-xs sm:text-sm font-semibold transition ${prevDisabled ? 'text-slate-300 cursor-not-allowed bg-slate-50/50' : 'text-brand hover:bg-slate-50'}"
+      class="pag-btn px-3.5 py-2 text-xs sm:text-sm font-semibold transition ${prevDisabled ? 'text-slate-300 cursor-not-allowed bg-slate-50/50' : 'text-brand hover:bg-[#dfd6e8]/50'}"
     >
       Anterior
     </button>
@@ -421,7 +421,7 @@ function renderPagination(totalItems, totalPages) {
         type="button"
         data-page="${p}"
         aria-current="${active ? 'page' : 'false'}"
-        class="pag-btn min-w-[38px] px-3 py-2 text-xs sm:text-sm font-bold transition ${active ? 'bg-brand text-white' : 'text-brand hover:bg-slate-50'}"
+        class="pag-btn min-w-[38px] px-3 py-2 text-xs sm:text-sm font-bold transition ${active ? 'bg-brand text-white' : 'text-brand hover:bg-[#dfd6e8]/50'}"
       >
         ${p}
       </button>
@@ -433,7 +433,7 @@ function renderPagination(totalItems, totalPages) {
       type="button"
       data-page="${cur + 1}"
       ${nextDisabled ? 'disabled' : ''}
-      class="pag-btn px-3.5 py-2 text-xs sm:text-sm font-semibold transition ${nextDisabled ? 'text-slate-300 cursor-not-allowed bg-slate-50/50' : 'text-brand hover:bg-slate-50'}"
+      class="pag-btn px-3.5 py-2 text-xs sm:text-sm font-semibold transition ${nextDisabled ? 'text-slate-300 cursor-not-allowed bg-slate-50/50' : 'text-brand hover:bg-[#dfd6e8]/50'}"
     >
       Siguiente
     </button>
@@ -472,13 +472,13 @@ function renderProducts() {
 
     const variantButtons = hasVariants ? `
       <div class="mt-3">
-        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">${product.tallas.length > 1 && !activeVariant ? 'Elige tu talla *' : 'Talla / Opción'}</span>
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-[#675274] mb-1.5">${product.tallas.length > 1 && !activeVariant ? 'Elige tu talla *' : 'Talla / Opción'}</span>
         <div class="flex flex-wrap gap-1.5">
           ${product.tallas.map((talla) => {
             const selected = activeVariant === talla;
             const cls = selected
               ? 'border-brand bg-brand-soft text-brand font-bold'
-              : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300';
+              : 'border-[#C9BBD8] bg-white text-[#3F0820] hover:border-brand';
             return `
               <button
                 type="button"
@@ -498,14 +498,14 @@ function renderProducts() {
     const idx = Math.min(state.activeImageIndex[product.id] || 0, imgs.length - 1);
     const currentImg = imgs[idx] || product.imagen;
     const multiControls = imgs.length > 1 ? `
-      <button type="button" data-img-nav="prev" data-product-id="${product.id}" aria-label="Foto anterior" class="card-img-nav-btn absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 text-slate-800 shadow flex items-center justify-center text-base font-bold hover:bg-white">‹</button>
-      <button type="button" data-img-nav="next" data-product-id="${product.id}" aria-label="Foto siguiente" class="card-img-nav-btn absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 text-slate-800 shadow flex items-center justify-center text-base font-bold hover:bg-white">›</button>
-      <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-slate-900/75 text-white text-[10px] font-bold">${idx + 1}/${imgs.length}</span>
+      <button type="button" data-img-nav="prev" data-product-id="${product.id}" aria-label="Foto anterior" class="card-img-nav-btn absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 text-[#3F0820] shadow flex items-center justify-center text-base font-bold hover:bg-white">‹</button>
+      <button type="button" data-img-nav="next" data-product-id="${product.id}" aria-label="Foto siguiente" class="card-img-nav-btn absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 text-[#3F0820] shadow flex items-center justify-center text-base font-bold hover:bg-white">›</button>
+      <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-[#3F0820]/80 text-white text-[10px] font-bold">${idx + 1}/${imgs.length}</span>
     ` : '';
 
     return `
-      <article class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col transition hover:shadow-md">
-        <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden group">
+      <article class="bg-white rounded-2xl border border-[#C9BBD8] shadow-xs overflow-hidden flex flex-col transition hover:shadow-md">
+        <div class="relative aspect-[4/3] bg-[#dfd6e8] overflow-hidden group">
           <img
             src="${escapeHTML(currentImg)}"
             alt="${escapeHTML(product.nombre)}"
@@ -515,23 +515,23 @@ function renderProducts() {
             class="w-full h-full object-cover cursor-zoom-in"
           />
           ${multiControls}
-          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-xs text-[11px] font-semibold text-slate-700 shadow-xs">
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-xs text-[11px] font-semibold text-[#3F0820] shadow-xs">
             ${escapeHTML(product.categoria)}
           </span>
-          ${product.oferta ? '<span class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold uppercase shadow">Entrega inmediata</span>' : ''}
+          ${product.oferta ? '<span class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-[#52AE4C] text-white text-[10px] font-bold uppercase shadow">Entrega inmediata</span>' : ''}
         </div>
 
         <div class="p-4 flex-1 flex flex-col">
           <div class="flex-1">
-            <h3 class="text-base font-bold text-slate-900 leading-snug">${escapeHTML(product.nombre)}</h3>
-            <p class="mt-1 text-xs sm:text-sm text-slate-500 line-clamp-2">${escapeHTML(product.descripcion)}</p>
+            <h3 class="text-base font-bold text-[#3F0820] leading-snug">${escapeHTML(product.nombre)}</h3>
+            <p class="mt-1 text-xs sm:text-sm text-[#675274] line-clamp-2">${escapeHTML(product.descripcion)}</p>
             ${variantButtons}
           </div>
 
-          <div class="mt-4 pt-3 border-t border-slate-100 flex items-end justify-between gap-3">
+          <div class="mt-4 pt-3 border-t border-[#C9BBD8]/40 flex items-end justify-between gap-3">
             <div>
-              <span class="block text-lg font-extrabold text-slate-900 leading-none">${formatUSD(product.precioUSD)}</span>
-              ${showBs ? `<span class="block mt-1 text-xs font-medium text-slate-500">${formatBs(product.precioUSD)}</span>` : ''}
+              <span class="block text-lg font-extrabold text-[#3F0820] leading-none">${formatUSD(product.precioUSD)}</span>
+              ${showBs ? `<span class="block mt-1 text-xs font-medium text-[#675274]">${formatBs(product.precioUSD)}</span>` : ''}
             </div>
 
             <button
@@ -553,26 +553,26 @@ function renderProducts() {
 
 function renderFaqsAndFooter() {
   el.faqList.innerHTML = (CONFIG_TIENDA.faqs || []).map((f) => `
-    <details class="bg-white rounded-2xl border border-slate-200 p-4 group">
-      <summary class="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-bold text-slate-900">
+    <details class="bg-white rounded-2xl border border-[#C9BBD8] p-4 group">
+      <summary class="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-bold text-[#3F0820]">
         <span>${escapeHTML(f.pregunta)}</span>
-        <span class="text-slate-400 group-open:rotate-180 transition">▼</span>
+        <span class="text-[#675274] group-open:rotate-180 transition">▼</span>
       </summary>
-      <p class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHTML(f.respuesta)}</p>
+      <p class="mt-2.5 text-xs sm:text-sm text-[#675274] leading-relaxed">${escapeHTML(f.respuesta)}</p>
     </details>
   `).join('');
 
   el.footerAboutTitle.textContent = `Acerca de ${CONFIG_TIENDA.nombreTienda}`;
   el.footerAboutText.textContent = CONFIG_TIENDA.eslogan;
   el.footerBadges.innerHTML = (CONFIG_TIENDA.etiquetasValor || []).map((tag) => `
-    <span class="px-3 py-1 rounded-full bg-white/5 border border-white/15 text-xs font-medium text-slate-200">
+    <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-medium text-white">
       ✓ ${escapeHTML(tag)}
     </span>
   `).join('');
 
   el.footerLocations.innerHTML = (CONFIG_TIENDA.ubicaciones || []).map((loc) => `
     <li class="flex items-start gap-2">
-      <span class="text-brand mt-0.5">📍</span>
+      <span class="text-[#C9BBD8] mt-0.5">📍</span>
       <span>${escapeHTML(loc)}</span>
     </li>
   `).join('');
@@ -653,14 +653,14 @@ function renderCart() {
     const tallaHtml = tallas.length > 1
       ? `
         <div class="mt-1 flex items-center gap-1.5">
-          <span class="text-xs text-slate-500">Talla:</span>
-          <select data-cart-size-idx="${idx}" aria-label="Cambiar talla" class="cart-size-select text-xs font-bold text-slate-800 bg-slate-100 border border-slate-200 rounded-lg px-2 py-0.5">
+          <span class="text-xs text-[#675274]">Talla:</span>
+          <select data-cart-size-idx="${idx}" aria-label="Cambiar talla" class="cart-size-select text-xs font-bold text-[#3F0820] bg-[#dfd6e8] border border-[#C9BBD8] rounded-lg px-2 py-0.5">
             ${!item.variante ? '<option value="">Elegir...</option>' : ''}
             ${tallas.map((t) => `<option value="${escapeHTML(t)}" ${item.variante === t ? 'selected' : ''}>${escapeHTML(t)}</option>`).join('')}
           </select>
         </div>
       `
-      : (item.variante ? `<p class="text-xs text-slate-500">Talla / Opción: <span class="font-semibold text-slate-700">${escapeHTML(item.variante)}</span></p>` : '');
+      : (item.variante ? `<p class="text-xs text-[#675274]">Talla / Opción: <span class="font-semibold text-[#3F0820]">${escapeHTML(item.variante)}</span></p>` : '');
 
     return `
       <li class="py-3.5 flex items-start gap-3">
@@ -668,16 +668,16 @@ function renderCart() {
           src="${escapeHTML(item.imagen)}"
           alt="${escapeHTML(item.nombre)}"
           onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
-          class="w-14 h-14 rounded-xl object-cover bg-slate-100 border border-slate-200 shrink-0"
+          class="w-14 h-14 rounded-xl object-cover bg-[#dfd6e8] border border-[#C9BBD8] shrink-0"
         />
         <div class="flex-1 min-w-0">
           <div class="flex items-start justify-between gap-2">
-            <h4 class="text-sm font-bold text-slate-900 truncate">${escapeHTML(item.nombre)}</h4>
+            <h4 class="text-sm font-bold text-[#3F0820] truncate">${escapeHTML(item.nombre)}</h4>
             <button
               type="button"
               data-remove-idx="${idx}"
               aria-label="Eliminar ${escapeHTML(item.nombre)}"
-              class="remove-item-btn text-slate-400 hover:text-rose-600 p-1 -mt-1 -mr-1 transition"
+              class="remove-item-btn text-[#675274] hover:text-rose-600 p-1 -mt-1 -mr-1 transition"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -686,24 +686,24 @@ function renderCart() {
           </div>
           ${tallaHtml}
           <div class="mt-2 flex items-center justify-between">
-            <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50">
+            <div class="inline-flex items-center rounded-lg border border-[#C9BBD8] bg-[#dfd6e8]/45">
               <button
                 type="button"
                 data-qty-idx="${idx}"
                 data-delta="-1"
                 aria-label="Disminuir cantidad"
-                class="qty-btn w-7 h-7 flex items-center justify-center text-slate-600 hover:bg-slate-200 rounded-l-lg font-bold transition"
+                class="qty-btn w-7 h-7 flex items-center justify-center text-[#3F0820] hover:bg-[#C9BBD8]/60 rounded-l-lg font-bold transition"
               >−</button>
-              <span class="px-2.5 text-xs font-bold text-slate-800">${item.cantidad}</span>
+              <span class="px-2.5 text-xs font-bold text-[#3F0820]">${item.cantidad}</span>
               <button
                 type="button"
                 data-qty-idx="${idx}"
                 data-delta="1"
                 aria-label="Aumentar cantidad"
-                class="qty-btn w-7 h-7 flex items-center justify-center text-slate-600 hover:bg-slate-200 rounded-r-lg font-bold transition"
+                class="qty-btn w-7 h-7 flex items-center justify-center text-[#3F0820] hover:bg-[#C9BBD8]/60 rounded-r-lg font-bold transition"
               >+</button>
             </div>
-            <span class="text-sm font-bold text-slate-900">${formatUSD(lineTotal)}</span>
+            <span class="text-sm font-bold text-[#3F0820]">${formatUSD(lineTotal)}</span>
           </div>
         </div>
       </li>
@@ -727,7 +727,7 @@ function renderAdminProducts() {
     const msg = q
       ? 'No se encontraron productos con esa búsqueda.'
       : 'No hay productos registrados todavía.';
-    el.adminProductsList.innerHTML = `<li class="py-6 text-center text-xs text-slate-500">${msg}</li>`;
+    el.adminProductsList.innerHTML = `<li class="py-6 text-center text-xs text-[#675274]">${msg}</li>`;
     return;
   }
 
@@ -740,15 +740,15 @@ function renderAdminProducts() {
             src="${escapeHTML(p.imagen)}"
             alt="${escapeHTML(p.nombre)}"
             onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
-            class="w-12 h-12 rounded-xl object-cover bg-slate-100 border border-slate-200 shrink-0"
+            class="w-12 h-12 rounded-xl object-cover bg-[#dfd6e8] border border-[#C9BBD8] shrink-0"
           />
           <div class="min-w-0">
-            <h4 class="text-sm font-bold text-slate-900 truncate">
+            <h4 class="text-sm font-bold text-[#3F0820] truncate">
               ${escapeHTML(p.nombre)}
-              ${p.oferta ? '<span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-emerald-100 text-emerald-700">Entrega inmediata</span>' : ''}
+              ${p.oferta ? '<span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-[#52AE4C]/15 text-[#3f8a3b]">Entrega inmediata</span>' : ''}
             </h4>
-            <p class="text-xs text-slate-500 truncate">
-              ${escapeHTML(p.categoria)} · <strong class="text-slate-800">${formatUSD(p.precioUSD)}</strong>
+            <p class="text-xs text-[#675274] truncate">
+              ${escapeHTML(p.categoria)} · <strong class="text-[#3F0820]">${formatUSD(p.precioUSD)}</strong>
               ${p.tallas.length ? ` · Tallas: ${escapeHTML(p.tallas.join(', '))}` : ''}
             </p>
           </div>
@@ -757,7 +757,7 @@ function renderAdminProducts() {
           <button
             type="button"
             data-edit-id="${p.id}"
-            class="admin-edit-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+            class="admin-edit-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#dfd6e8] text-[#3F0820] hover:bg-[#C9BBD8] transition"
           >
             Editar
           </button>
@@ -781,14 +781,14 @@ function renderAdminProducts() {
 function renderAdminOrders() {
   el.adminOrdersCount.textContent = state.orders.length;
   if (state.orders.length === 0) {
-    el.adminOrdersList.innerHTML = '<li class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">Aún no hay pedidos registrados.</li>';
+    el.adminOrdersList.innerHTML = '<li class="bg-white rounded-2xl border border-[#C9BBD8] p-8 text-center text-xs text-[#675274]">Aún no hay pedidos registrados.</li>';
     return;
   }
 
   const badgeMap = {
     'Pendiente': 'bg-amber-100 text-amber-800',
     'Pagado': 'bg-blue-100 text-blue-800',
-    'Entregado': 'bg-emerald-100 text-emerald-800',
+    'Entregado': 'bg-[#52AE4C]/15 text-[#3f8a3b]',
     'Cancelado': 'bg-rose-100 text-rose-800'
   };
 
@@ -798,37 +798,37 @@ function renderAdminOrders() {
       const v = it.variante ? ` (${escapeHTML(it.variante)})` : '';
       return `<li>${it.cantidad}x ${escapeHTML(it.nombre)}${v} — ${formatUSD(it.precio_usd * it.cantidad)}</li>`;
     }).join('');
-    const badgeCls = badgeMap[ord.estado] || 'bg-slate-100 text-slate-700';
+    const badgeCls = badgeMap[ord.estado] || 'bg-[#dfd6e8] text-[#3F0820]';
 
     return `
-      <li class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2.5">
+      <li class="bg-white rounded-2xl border border-[#C9BBD8] p-4 shadow-xs space-y-2.5">
         <div class="flex items-start justify-between gap-2">
           <div>
             <div class="flex items-center gap-2">
-              <span class="text-sm font-extrabold text-slate-900">#${escapeHTML(ord.codigo || ord.id)}</span>
+              <span class="text-sm font-extrabold text-[#3F0820]">#${escapeHTML(ord.codigo || ord.id)}</span>
               <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}">${escapeHTML(ord.estado || 'Pendiente')}</span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">${escapeHTML(ord.cliente_nombre)} · ${escapeHTML(fecha)}</p>
+            <p class="text-xs text-[#675274] mt-0.5">${escapeHTML(ord.cliente_nombre)} · ${escapeHTML(fecha)}</p>
           </div>
           <div class="text-right">
-            <span class="block text-sm font-extrabold text-slate-900">${formatUSD(ord.total_usd)}</span>
-            ${Number(ord.total_bs) > 0 ? `<span class="block text-[11px] text-slate-500">Bs. ${Number(ord.total_bs).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>` : ''}
+            <span class="block text-sm font-extrabold text-[#3F0820]">${formatUSD(ord.total_usd)}</span>
+            ${Number(ord.total_bs) > 0 ? `<span class="block text-[11px] text-[#675274]">Bs. ${Number(ord.total_bs).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>` : ''}
           </div>
         </div>
 
-        <ul class="text-xs text-slate-700 bg-slate-50 rounded-xl p-2.5 space-y-1">
+        <ul class="text-xs text-[#3F0820] bg-[#dfd6e8]/45 rounded-xl p-2.5 space-y-1">
           ${itemsHtml}
         </ul>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-          <div class="text-slate-600">
+          <div class="text-[#675274]">
             <span><strong>${escapeHTML(ord.metodo_entrega)}</strong>${ord.direccion ? ` (${escapeHTML(ord.direccion)})` : ''}</span>
             <span> · ${escapeHTML(ord.metodo_pago)}</span>
           </div>
           <select
             data-order-id="${ord.id}"
             aria-label="Cambiar estado del pedido"
-            class="order-status-select px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700"
+            class="order-status-select px-2.5 py-1 rounded-lg border border-[#C9BBD8] bg-white text-xs font-semibold text-[#3F0820]"
           >
             <option value="Pendiente" ${ord.estado === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
             <option value="Pagado" ${ord.estado === 'Pagado' ? 'selected' : ''}>Pagado</option>
@@ -851,10 +851,10 @@ function renderAdminImagePreviews() {
   }
   el.prodImagesPreview.classList.remove('hidden');
   el.prodImagesPreview.innerHTML = imgs.map((url, idx) => `
-    <div class="relative w-16 h-16 rounded-xl overflow-hidden border ${idx === 0 ? 'border-brand ring-2 ring-rose-200' : 'border-slate-200'} bg-slate-100 shrink-0 group">
+    <div class="relative w-16 h-16 rounded-xl overflow-hidden border ${idx === 0 ? 'border-brand ring-2 ring-[#C9BBD8]' : 'border-[#C9BBD8]'} bg-[#dfd6e8] shrink-0 group">
       <img src="${escapeHTML(url)}" alt="Foto ${idx + 1}" data-make-cover="${idx}" title="Tocar para poner de portada" class="w-full h-full object-cover cursor-pointer" />
       ${idx === 0 ? '<span class="absolute bottom-0 inset-x-0 bg-brand text-white text-[9px] font-bold text-center py-0.5">Principal</span>' : ''}
-      <button type="button" data-remove-img="${idx}" aria-label="Quitar foto" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-slate-900/75 text-white text-xs leading-none flex items-center justify-center hover:bg-rose-600">×</button>
+      <button type="button" data-remove-img="${idx}" aria-label="Quitar foto" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-[#3F0820]/80 text-white text-xs leading-none flex items-center justify-center hover:bg-rose-600">×</button>
     </div>
   `).join('');
 }
@@ -905,7 +905,7 @@ function openSizePicker(product, btnElement) {
     <button
       type="button"
       data-pick-size="${escapeHTML(t)}"
-      class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:border-brand hover:bg-brand-soft hover:text-brand text-sm font-bold text-slate-800 transition"
+      class="px-4 py-2.5 rounded-xl border border-[#C9BBD8] bg-white hover:border-brand hover:bg-brand-soft hover:text-brand text-sm font-bold text-[#3F0820] transition"
     >
       ${escapeHTML(t)}
     </button>
@@ -966,10 +966,10 @@ function switchAdminTab(tabName) {
 
   el.tabProductsBtn.className = isProducts
     ? 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-brand text-white transition'
-    : 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
+    : 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-[#3F0820] hover:bg-[#dfd6e8]/60 transition';
   el.tabOrdersBtn.className = !isProducts
     ? 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-brand text-white transition flex items-center justify-center gap-1.5'
-    : 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1.5';
+    : 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-[#3F0820] hover:bg-[#dfd6e8]/60 transition flex items-center justify-center gap-1.5';
 
   if (isProducts && state.adminProducts.length === 0) loadAdminProducts();
   if (!isProducts) loadAdminOrders();
