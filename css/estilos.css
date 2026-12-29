@@ -26,14 +26,25 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
+a {
+  color: var(--ink-primary);
+}
+
+/* Tienda y encabezados */
 header,
 .header,
 .navbar,
 .topbar,
 #admin-view header {
-  background-color: var(--bg-surface-elevated);
-  color: var(--ink-primary);
-  border-bottom: 1px solid var(--border-soft);
+  background-color: var(--bg-surface-elevated) !important;
+  color: var(--ink-primary) !important;
+  border-color: var(--border-soft) !important;
+}
+
+/* Contenedor principal del panel Admin */
+#admin-view {
+  background-color: var(--bg-page) !important;
+  color: var(--ink-primary) !important;
 }
 
 .card,
@@ -43,56 +54,112 @@ header,
 .modal-content,
 .drawer,
 #admin-view section,
-#admin-view #admin-login-box {
-  background-color: var(--bg-surface);
-  color: var(--ink-primary);
-  border: 1px solid var(--border-soft);
-  border-radius: 16px;
+#admin-view #admin-login-box,
+#admin-view .bg-white {
+  background-color: var(--bg-surface) !important;
+  color: var(--ink-primary) !important;
+  border-color: var(--border-soft) !important;
   box-shadow: var(--shadow-soft);
 }
 
+#admin-view h2,
+#admin-view h3,
+#admin-view h4,
+#admin-view label,
+#admin-view strong {
+  color: var(--ink-primary) !important;
+}
+
+#admin-view p,
+#admin-view #admin-mode-label {
+  color: var(--ink-secondary);
+}
+
+/* Inputs, selects y textareas */
 input,
 select,
 textarea,
-.search-input {
-  background-color: var(--bg-surface-elevated);
-  color: var(--ink-primary);
-  border: 1px solid var(--border-soft);
-  border-radius: 10px;
+.search-input,
+#admin-view input,
+#admin-view select,
+#admin-view textarea {
+  background-color: var(--bg-surface-elevated) !important;
+  color: var(--ink-primary) !important;
+  border-color: var(--border-soft) !important;
 }
 
-button,
-.btn,
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-secondary);
+  opacity: 0.85;
+}
+
+/* Botones principales y acentos Velvet Green */
+.bg-brand,
 .btn-primary,
 .btn-whatsapp,
 .badge-accent,
 .chip-active,
 #admin-view .bg-brand,
 #admin-view #login-submit-btn,
-#admin-view #save-product-btn {
-  background-color: var(--accent);
-  color: var(--accent-ink);
-  border: 1px solid var(--accent);
-  border-radius: 10px;
-  cursor: pointer;
+#admin-view #save-product-btn,
+#admin-view #bcv-form button[type="submit"],
+#admin-view #logo-form button[type="submit"],
+#admin-view #tab-products-btn.bg-brand,
+#admin-view #tab-orders-btn.bg-brand {
+  background-color: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  border-color: var(--accent) !important;
 }
 
-button:hover,
-.btn:hover,
+.bg-brand:hover,
 .btn-primary:hover,
 .btn-whatsapp:hover,
 #admin-view .bg-brand:hover,
 #admin-view #login-submit-btn:hover,
-#admin-view #save-product-btn:hover {
-  background-color: var(--accent-hover);
-  border-color: var(--accent-hover);
+#admin-view #save-product-btn:hover,
+#admin-view #bcv-form button[type="submit"]:hover,
+#admin-view #logo-form button[type="submit"]:hover {
+  background-color: var(--accent-hover) !important;
+  border-color: var(--accent-hover) !important;
+}
+
+/* Botones secundarios en Admin */
+#admin-view #back-to-store-btn {
+  background-color: var(--ink-primary) !important;
+  color: var(--bg-page) !important;
+}
+
+#admin-view #sync-bcv-btn,
+#admin-view #admin-refresh-prods-btn,
+#admin-view #refresh-orders-btn,
+#admin-view #cancel-edit-btn {
+  background-color: var(--bg-surface-elevated) !important;
+  color: var(--ink-primary) !important;
+  border-color: var(--border-soft) !important;
+}
+
+.ring-brand:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent) !important;
+}
+
+footer,
+.footer {
+  background-color: var(--bg-surface);
+  color: var(--ink-secondary);
+  border-top: 1px solid var(--border-soft);
 }
 ```[cite: 3, 7, 8]
 
+---
+
 ### 2. `sw.js` (copiar y pegar completo)
 
+Actualiza `sw.js` a `v12` e incluye `admin.js` para que el navegador no siga sirviendo la versión vieja:
+
 ```javascript
-const CACHE_NAME = 'ari-fashion-offline-v11';
+const CACHE_NAME = 'ari-fashion-offline-v12';
 const ASSETS = [
   './',
   './index.html',
@@ -138,195 +205,798 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
-```[cite: 3, 4, 6]
+```[cite: 3, 4]
 
-### 3. `index.html` — bloque del panel admin (pegar dentro de `<body>`)
+---
+
+### 3. `index.html` — bloque completo del Panel Administrador
+
+Pega este bloque completo dentro de `<body>` en tu `index.html` (reemplazando cualquier `<div id="admin-view">...</div>` incompleto que hayas pegado antes). Además, verifica que antes de cerrar `</body>` tengas `<script src="./js/admin.js"></script>` (después de tus otros scripts `config.js`, `datos.js`, `ui.js`, `app.js`):
 
 ```html
-<div id="admin-view" class="hidden min-h-screen pb-12">
-  <header class="border-b sticky top-0 z-30">
-    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-      <div>
-        <h2 class="text-base sm:text-lg font-bold truncate">Administrador de Catálogo</h2>
-        <p id="admin-mode-label" class="text-xs truncate">Conectando...</p>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="admin-logout-btn" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold">
-          Cerrar sesión
-        </button>
-        <button id="back-to-store-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold">
-          ← Ver tienda
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <div class="max-w-4xl mx-auto px-4 py-6">
-    <section id="admin-login-box" class="hidden max-w-md mx-auto rounded-2xl p-6">
-      <h3 class="text-lg font-bold mb-1">Iniciar sesión</h3>
-      <p class="text-xs mb-5">Ingresa con tu usuario administrador creado en Supabase.</p>
-      <form id="admin-login-form" class="space-y-4">
-        <div>
-          <label for="admin-email" class="block text-xs font-semibold mb-1">Correo electrónico</label>
-          <input id="admin-email" type="email" required placeholder="admin@tutienda.com" class="w-full px-3.5 py-2.5 text-sm" />
+  <div id="admin-view" class="hidden min-h-screen bg-slate-100 pb-12">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-xl bg-brand text-white flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">Administrador de Catálogo</h2>
+            <p id="admin-mode-label" class="text-xs text-slate-500 truncate">Conectando...</p>
+          </div>
         </div>
-        <div>
-          <label for="admin-password" class="block text-xs font-semibold mb-1">Contraseña</label>
-          <input id="admin-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 text-sm" />
-        </div>
-        <p id="login-error" class="hidden text-xs font-medium"></p>
-        <button id="login-submit-btn" type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-bold">
-          Entrar al panel
-        </button>
-      </form>
-    </section>
-
-    <div id="admin-dashboard" class="hidden space-y-6">
-      <div id="demo-banner" class="hidden rounded-2xl p-4 text-xs sm:text-sm">
-        <p class="font-bold mb-1">Modo Demo Local activo</p>
-        <p>Los cambios se guardan en este navegador hasta configurar Supabase.</p>
-      </div>
-
-      <section class="rounded-2xl p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm font-bold">Productos en catálogo (<span id="admin-prod-count">0</span>)</h3>
-          <button id="admin-refresh-prods-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold">
-            ↻ Actualizar lista
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="admin-logout-btn"
+            type="button"
+            class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
+          >
+            Cerrar sesión
+          </button>
+          <button
+            id="back-to-store-btn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition"
+          >
+            ← Ver tienda
           </button>
         </div>
-        <input id="admin-search-input" type="search" placeholder="Buscar por nombre o categoría..." class="w-full px-3.5 py-2 text-xs sm:text-sm" />
-        <ul id="admin-products-list" class="divide-y"></ul>
+      </div>
+    </header>
+
+    <div class="max-w-4xl mx-auto px-4 py-6">
+      <!-- PANTALLA DE LOGIN -->
+      <section id="admin-login-box" class="hidden max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h3 class="text-lg font-bold text-slate-900 mb-1">Iniciar sesión</h3>
+        <p class="text-xs text-slate-500 mb-5">Ingresa con tu usuario administrador creado en Supabase.</p>
+
+        <form id="admin-login-form" class="space-y-4">
+          <div>
+            <label for="admin-email" class="block text-xs font-semibold text-slate-700 mb-1">Correo electrónico</label>
+            <input
+              id="admin-email"
+              type="email"
+              required
+              placeholder="admin@tutienda.com"
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+            />
+          </div>
+          <div>
+            <label for="admin-password" class="block text-xs font-semibold text-slate-700 mb-1">Contraseña</label>
+            <input
+              id="admin-password"
+              type="password"
+              required
+              placeholder="••••••••"
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+            />
+          </div>
+          <p id="login-error" class="hidden text-xs font-medium text-rose-600"></p>
+          <button
+            id="login-submit-btn"
+            type="submit"
+            class="w-full py-2.5 px-4 rounded-xl bg-brand text-white text-sm font-bold transition"
+          >
+            Entrar al panel
+          </button>
+        </form>
       </section>
+
+      <!-- PANEL PRINCIPAL DEL ADMINISTRADOR -->
+      <div id="admin-dashboard" class="hidden space-y-6">
+        <!-- Pestañas Admin -->
+        <div class="flex gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
+          <button
+            id="tab-products-btn"
+            type="button"
+            class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-brand text-white transition"
+          >
+            Productos y Tasa
+          </button>
+          <button
+            id="tab-orders-btn"
+            type="button"
+            class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1.5"
+          >
+            <span>Pedidos recibidos</span>
+            <span id="admin-orders-count" class="px-1.5 py-0.5 text-[11px] rounded-full bg-slate-200 text-slate-700">0</span>
+          </button>
+        </div>
+
+        <div id="admin-tab-products" class="space-y-6">
+          <div id="demo-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-900">
+            <p class="font-bold mb-1">Modo Demo Local activo</p>
+            <p class="text-amber-800">
+              Los cambios se guardan en este navegador para probar. Cuando agregues <code class="font-mono bg-amber-100 px-1 rounded">supabaseUrl</code> y <code class="font-mono bg-amber-100 px-1 rounded">supabaseAnonKey</code> en <code class="font-mono bg-amber-100 px-1 rounded">CONFIG_TIENDA</code>, todo se guardará en la nube.
+            </p>
+          </div>
+
+          <!-- 1. Actualizar Tasa BCV -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">Tasa de cambio BCV del día</h3>
+            <form id="bcv-form" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+              <div class="flex-1">
+                <label for="admin-bcv-input" class="block text-xs font-medium text-slate-600 mb-1">
+                  Bolívares por 1 USD (pon 0 para ocultar Bs.)
+                </label>
+                <input
+                  id="admin-bcv-input"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  required
+                  class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+                />
+              </div>
+              <div class="flex gap-2 shrink-0">
+                <button
+                  id="sync-bcv-btn"
+                  type="button"
+                  class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition"
+                >
+                  Consultar BCV hoy
+                </button>
+                <button
+                  type="submit"
+                  class="px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-bold transition"
+                >
+                  Actualizar tasa
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- 1b. Logo de la tienda -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">Logo de la tienda</h3>
+            <form id="logo-form" class="space-y-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-brand text-white flex items-center justify-center font-black text-lg shrink-0 overflow-hidden border border-slate-200">
+                  <img id="admin-logo-preview" src="" alt="Vista previa logo" class="hidden w-full h-full object-cover" />
+                  <span id="admin-logo-letter">A</span>
+                </div>
+                <div class="flex-1 flex flex-col sm:flex-row gap-2">
+                  <input
+                    id="admin-logo-url"
+                    type="text"
+                    placeholder="Pega enlace del logo o sube una imagen..."
+                    class="flex-1 px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+                  />
+                  <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition shrink-0">
+                    <span id="upload-logo-label">Subir logo</span>
+                    <input id="admin-logo-file" type="file" accept="image/*" class="sr-only" />
+                  </label>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <p id="upload-logo-status" class="text-xs text-slate-500"></p>
+                <button
+                  type="submit"
+                  class="px-5 py-2 rounded-xl bg-brand text-white text-xs sm:text-sm font-bold transition shrink-0"
+                >
+                  Guardar logo
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- 2. Formulario Crear / Editar Producto -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <h3 id="product-form-title" class="text-sm font-bold text-slate-900">Agregar nuevo producto</h3>
+              <button
+                id="cancel-edit-btn"
+                type="button"
+                class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg bg-slate-100"
+              >
+                Cancelar edición
+              </button>
+            </div>
+
+            <form id="product-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <input type="hidden" id="prod-id" value="" />
+
+              <div>
+                <label for="prod-name" class="block text-xs font-semibold text-slate-700 mb-1">Nombre del producto *</label>
+                <input
+                  id="prod-name"
+                  type="text"
+                  required
+                  placeholder="Ej: Camisa Polo Piqué"
+                  class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+                />
+              </div>
+
+              <div>
+                <label for="prod-category" class="block text-xs font-semibold text-slate-700 mb-1">Categoría *</label>
+                <input
+                  id="prod-category"
+                  type="text"
+                  required
+                  list="category-suggestions"
+                  placeholder="Ej: Camisas"
+                  class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+                />
+                <datalist id="category-suggestions"></datalist>
+              </div>
+
+              <div>
+                <label for="prod-price" class="block text-xs font-semibold text-slate-700 mb-1">Precio en USD *</label>
+                <input
+                  id="prod-price"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  required
+                  placeholder="19.99"
+                  class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+                />
+              </div>
+
+              <div>
+                <label for="prod-sizes" class="block text-xs font-semibold text-slate-700 mb-1">Tallas / opciones (separadas por coma)</label>
+                <input
+                  id="prod-sizes"
+                  type="text"
+                  placeholder="Ej: S, M, L, XL (opcional)"
+                  class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+                />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="prod-desc" class="block text-xs font-semibold text-slate-700 mb-1">Descripción corta *</label>
+                <textarea
+                  id="prod-desc"
+                  rows="2"
+                  required
+                  placeholder="Material, corte, detalles clave..."
+                  class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+                ></textarea>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input id="prod-offer" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
+                  <span class="text-xs font-semibold text-slate-700">Disponible para "Entrega inmediata"</span>
+                </label>
+              </div>
+
+              <div class="sm:col-span-2 space-y-2">
+                <label for="prod-image-url" class="block text-xs font-semibold text-slate-700">Fotos del producto (puedes subir varias a la vez para distintos estampados)</label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input
+                    id="prod-image-url"
+                    type="text"
+                    placeholder="https://... o sube varias fotos"
+                    class="flex-1 px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+                  />
+                  <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    <span id="upload-label">Subir fotos</span>
+                    <input id="prod-image-file" type="file" accept="image/*" multiple class="sr-only" />
+                  </label>
+                </div>
+                <p id="upload-status" class="hidden text-xs text-slate-500"></p>
+                <div id="prod-images-preview" class="hidden flex flex-wrap gap-2 pt-1"></div>
+              </div>
+
+              <div class="sm:col-span-2 flex justify-end pt-1">
+                <button
+                  id="save-product-btn"
+                  type="submit"
+                  class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-brand text-white text-sm font-bold transition"
+                >
+                  Guardar producto
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- 3. Inventario actual -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-900">Productos en catálogo (<span id="admin-prod-count">0</span>)</h3>
+              <button
+                id="admin-refresh-prods-btn"
+                type="button"
+                class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition"
+              >
+                ↻ Actualizar lista
+              </button>
+            </div>
+            <input
+              id="admin-search-input"
+              type="search"
+              placeholder="Buscar en tu inventario por nombre o categoría..."
+              class="w-full px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+            />
+            <ul id="admin-products-list" class="divide-y divide-slate-100"></ul>
+          </section>
+        </div>
+
+        <!-- PESTAÑA PEDIDOS RECIBIDOS -->
+        <div id="admin-tab-orders" class="hidden space-y-4">
+          <div class="flex items-center justify-between bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Historial de pedidos</h3>
+              <p class="text-xs text-slate-500">Se registran automáticamente cuando el cliente envía su pedido por WhatsApp.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <select
+                id="orders-status-filter"
+                aria-label="Filtrar pedidos por estado"
+                class="px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700"
+              >
+                <option value="Todos">Todos</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="Pagado">Pagado</option>
+                <option value="Entregado">Entregado</option>
+                <option value="Cancelado">Cancelado</option>
+              </select>
+              <button
+                id="refresh-orders-btn"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition shrink-0"
+              >
+                Actualizar
+              </button>
+            </div>
+          </div>
+          <ul id="admin-orders-list" class="space-y-3"></ul>
+        </div>
+      </div>
     </div>
   </div>
-</div>
-```[cite: 6, 8]
+```[cite: 8]
+
+---
 
 ### 4. `js/admin.js` (copiar y pegar completo)
 
+Crea o reemplaza `js/admin.js` en GitHub con este código completo (incluye Login con Supabase, pestañas Productos/Pedidos, Tasa BCV, Logo, formulario de producto con múltiples fotos, editar, eliminar y búsqueda):
+
 ```javascript
 (() => {
-  const supabaseClient = window.supabaseClient || null;
-  const state = window.state || { adminUser: null, adminProducts: [], products: [], adminSearchQuery: '' };
-  const el = {
-    storeView: document.getElementById('store-view'),
-    adminView: document.getElementById('admin-view'),
-    adminModeLabel: document.getElementById('admin-mode-label'),
-    adminLoginBox: document.getElementById('admin-login-box'),
-    adminDashboard: document.getElementById('admin-dashboard'),
-    adminLogoutBtn: document.getElementById('admin-logout-btn'),
-    backToStoreBtn: document.getElementById('back-to-store-btn'),
-    openAdminBtn: document.getElementById('open-admin-btn'),
-    demoBanner: document.getElementById('demo-banner'),
-    adminLoginForm: document.getElementById('admin-login-form'),
-    adminEmail: document.getElementById('admin-email'),
-    adminPassword: document.getElementById('admin-password'),
-    loginError: document.getElementById('login-error'),
-    adminProdCount: document.getElementById('admin-prod-count'),
-    adminProductsList: document.getElementById('admin-products-list'),
-    adminSearchInput: document.getElementById('admin-search-input'),
-    adminRefreshProdsBtn: document.getElementById('admin-refresh-prods-btn')
+  const byId = (id) => document.getElementById(id);
+
+  const FALLBACK_IMG = window.FALLBACK_IMAGE || 'data:image/svg+xml;charset=UTF-8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="100%" height="100%" fill="%23D8CCE5"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="%233F0820" font-size="14" font-family="sans-serif">Foto</text></svg>';
+
+  const getSupabase = () => window.supabaseClient || null;
+  const appState = window.state || (window.state = {
+    adminUser: null,
+    adminProducts: [],
+    products: [],
+    offlineProducts: [],
+    formImages: [],
+    adminSearchQuery: '',
+    confirmDeleteId: null,
+    isLoadingAdminProducts: false,
+    isUploadingImage: false,
+    isSavingProduct: false,
+    tasaBCV: 0,
+    logoUrl: '',
+    ordersFilter: 'Todos'
+  });
+
+  const ui = {
+    storeView: byId('store-view'),
+    adminView: byId('admin-view'),
+    adminModeLabel: byId('admin-mode-label'),
+    adminLoginBox: byId('admin-login-box'),
+    adminDashboard: byId('admin-dashboard'),
+    adminLogoutBtn: byId('admin-logout-btn'),
+    backToStoreBtn: byId('back-to-store-btn'),
+    openAdminBtn: byId('open-admin-btn'),
+    demoBanner: byId('demo-banner'),
+    adminLoginForm: byId('admin-login-form'),
+    adminEmail: byId('admin-email'),
+    adminPassword: byId('admin-password'),
+    loginError: byId('login-error'),
+    tabProductsBtn: byId('tab-products-btn'),
+    tabOrdersBtn: byId('tab-orders-btn'),
+    adminTabProducts: byId('admin-tab-products'),
+    adminTabOrders: byId('admin-tab-orders'),
+    adminOrdersCount: byId('admin-orders-count'),
+    bcvForm: byId('bcv-form'),
+    adminBcvInput: byId('admin-bcv-input'),
+    syncBcvBtn: byId('sync-bcv-btn'),
+    logoForm: byId('logo-form'),
+    adminLogoUrl: byId('admin-logo-url'),
+    adminLogoFile: byId('admin-logo-file'),
+    adminLogoPreview: byId('admin-logo-preview'),
+    adminLogoLetter: byId('admin-logo-letter'),
+    uploadLogoLabel: byId('upload-logo-label'),
+    uploadLogoStatus: byId('upload-logo-status'),
+    productForm: byId('product-form'),
+    productFormTitle: byId('product-form-title'),
+    cancelEditBtn: byId('cancel-edit-btn'),
+    saveProductBtn: byId('save-product-btn'),
+    prodId: byId('prod-id'),
+    prodName: byId('prod-name'),
+    prodCategory: byId('prod-category'),
+    prodPrice: byId('prod-price'),
+    prodSizes: byId('prod-sizes'),
+    prodDesc: byId('prod-desc'),
+    prodOffer: byId('prod-offer'),
+    prodImageUrl: byId('prod-image-url'),
+    prodImageFile: byId('prod-image-file'),
+    uploadLabel: byId('upload-label'),
+    uploadStatus: byId('upload-status'),
+    prodImagesPreview: byId('prod-images-preview'),
+    adminProdCount: byId('admin-prod-count'),
+    adminRefreshProdsBtn: byId('admin-refresh-prods-btn'),
+    adminSearchInput: byId('admin-search-input'),
+    adminProductsList: byId('admin-products-list'),
+    ordersStatusFilter: byId('orders-status-filter'),
+    refreshOrdersBtn: byId('refresh-orders-btn'),
+    adminOrdersList: byId('admin-orders-list')
   };
 
+  function toast(msg) {
+    if (typeof window.showToast === 'function') return window.showToast(msg);
+    alert(msg);
+  }
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function fmtUSD(n) {
+    return `$${Number(n || 0).toFixed(2)}`;
+  }
+
+  function parseImgs(val) {
+    if (Array.isArray(val)) return val.filter(Boolean);
+    if (!val) return [];
+    const s = String(val).trim();
+    if (s.startsWith('[')) {
+      try {
+        const arr = JSON.parse(s);
+        return Array.isArray(arr) ? arr.filter(Boolean) : [];
+      } catch {
+        return [];
+      }
+    }
+    return [s];
+  }
+
+  function normProd(row) {
+    const imgs = parseImgs(row.imagenes || row.imagen_url || row.imagen);
+    const tallas = Array.isArray(row.tallas)
+      ? row.tallas
+      : typeof row.tallas === 'string'
+        ? row.tallas.split(',').map((t) => t.trim()).filter(Boolean)
+        : [];
+    return {
+      ...row,
+      id: Number(row.id),
+      nombre: row.nombre || '',
+      categoria: row.categoria || 'General',
+      precioUSD: Number(row.precioUSD ?? row.precio_usd ?? 0),
+      descripcion: row.descripcion || '',
+      oferta: Boolean(row.oferta),
+      tallas,
+      imagenes: imgs,
+      imagen: imgs[0] || FALLBACK_IMG
+    };
+  }
+
   async function showAdminView() {
-    el.storeView?.classList.add('hidden');
-    el.adminView?.classList.remove('hidden');
+    if (ui.storeView) ui.storeView.classList.add('hidden');
+    if (ui.adminView) ui.adminView.classList.remove('hidden');
     window.location.hash = 'admin';
 
+    const supabaseClient = getSupabase();
     if (supabaseClient?.auth) {
-      el.demoBanner?.classList.add('hidden');
-      const { data } = await supabaseClient.auth.getSession();
-      state.adminUser = data?.session?.user || null;
+      ui.demoBanner?.classList.add('hidden');
+      try {
+        const { data } = await supabaseClient.auth.getSession();
+        appState.adminUser = data?.session?.user || null;
+      } catch {
+        appState.adminUser = null;
+      }
 
-      if (state.adminUser) {
-        el.adminModeLabel.textContent = `Conectado como ${state.adminUser.email}`;
-        el.adminLoginBox.classList.add('hidden');
-        el.adminDashboard.classList.remove('hidden');
-        el.adminLogoutBtn.classList.remove('hidden');
+      if (appState.adminUser) {
+        ui.adminModeLabel.textContent = `Conectado como ${appState.adminUser.email}`;
+        ui.adminLoginBox?.classList.add('hidden');
+        ui.adminDashboard?.classList.remove('hidden');
+        ui.adminLogoutBtn?.classList.remove('hidden');
         await loadAdminProducts();
       } else {
-        el.adminModeLabel.textContent = 'Base de datos Supabase';
-        el.adminLoginBox.classList.remove('hidden');
-        el.adminDashboard.classList.add('hidden');
-        el.adminLogoutBtn.classList.add('hidden');
+        ui.adminModeLabel.textContent = 'Base de datos Supabase';
+        ui.adminLoginBox?.classList.remove('hidden');
+        ui.adminDashboard?.classList.add('hidden');
+        ui.adminLogoutBtn?.classList.add('hidden');
       }
     } else {
-      el.adminModeLabel.textContent = 'Modo Demo Local';
-      el.adminLoginBox.classList.add('hidden');
-      el.adminDashboard.classList.remove('hidden');
-      el.adminLogoutBtn.classList.add('hidden');
-      el.demoBanner?.classList.remove('hidden');
-      renderAdminProducts();
+      ui.adminModeLabel.textContent = 'Modo Demo Local (sin Supabase aún)';
+      ui.adminLoginBox?.classList.add('hidden');
+      ui.adminDashboard?.classList.remove('hidden');
+      ui.adminLogoutBtn?.classList.add('hidden');
+      ui.demoBanner?.classList.remove('hidden');
+      await loadAdminProducts();
     }
   }
 
   function showStoreView() {
-    el.adminView?.classList.add('hidden');
-    el.storeView?.classList.remove('hidden');
+    ui.adminView?.classList.add('hidden');
+    ui.storeView?.classList.remove('hidden');
     if (window.location.hash === '#admin') {
       history.replaceState(null, '', window.location.pathname + window.location.search);
     }
+    if (typeof window.renderHeaderRates === 'function') window.renderHeaderRates();
+    if (typeof window.renderProducts === 'function') window.renderProducts();
+  }
+
+  function switchTab(tab) {
+    const isProducts = tab === 'products';
+    ui.adminTabProducts?.classList.toggle('hidden', !isProducts);
+    ui.adminTabOrders?.classList.toggle('hidden', isProducts);
+    ui.tabProductsBtn?.classList.toggle('bg-brand', isProducts);
+    ui.tabOrdersBtn?.classList.toggle('bg-brand', !isProducts);
+    if (!isProducts) loadAdminOrders();
   }
 
   async function loadAdminProducts() {
-    if (!supabaseClient) return renderAdminProducts();
-    const { data, error } = await supabaseClient.from('productos').select('*').order('id', { ascending: false });
-    if (!error && Array.isArray(data)) state.adminProducts = data;
+    if (appState.isLoadingAdminProducts) return;
+    appState.isLoadingAdminProducts = true;
+
+    const supabaseClient = getSupabase();
+    if (supabaseClient && navigator.onLine) {
+      try {
+        const { data, error } = await supabaseClient
+          .from('productos')
+          .select('*')
+          .order('id', { ascending: false });
+        if (error) throw error;
+        appState.adminProducts = (data || []).map(normProd);
+      } catch (err) {
+        toast('Error cargando productos: ' + err.message);
+      }
+    } else {
+      appState.adminProducts = (appState.products || []).map(normProd);
+    }
+
+    appState.isLoadingAdminProducts = false;
     renderAdminProducts();
   }
 
   function renderAdminProducts() {
-    const base = state.adminProducts.length ? state.adminProducts : state.products;
-    const q = (el.adminSearchInput?.value || '').trim().toLowerCase();
-    const items = q
-      ? base.filter((p) => String(p.nombre || '').toLowerCase().includes(q) || String(p.categoria || '').toLowerCase().includes(q))
-      : base;
+    const list = (appState.adminProducts && appState.adminProducts.length)
+      ? appState.adminProducts
+      : (appState.products || []).map(normProd);
 
-    if (el.adminProdCount) el.adminProdCount.textContent = items.length;
-    if (!el.adminProductsList) return;
+    if (ui.adminProdCount) ui.adminProdCount.textContent = list.length;
+    if (!ui.adminProductsList) return;
 
-    el.adminProductsList.innerHTML = items.length
-      ? items.map((p) => `<li class="py-3 flex justify-between gap-3"><span>${p.nombre || 'Producto'}</span><strong>${p.precio_usd ?? p.precioUSD ?? ''}</strong></li>`).join('')
-      : '<li class="py-6 text-center text-xs">No hay productos registrados todavía.</li>';
-  }
+    const q = (ui.adminSearchInput?.value || '').trim().toLowerCase();
+    const filtered = q
+      ? list.filter((p) => p.nombre.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q))
+      : list;
 
-  el.openAdminBtn?.addEventListener('click', showAdminView);
-  el.backToStoreBtn?.addEventListener('click', showStoreView);
-  el.adminRefreshProdsBtn?.addEventListener('click', loadAdminProducts);
-  el.adminSearchInput?.addEventListener('input', renderAdminProducts);
-
-  el.adminLoginForm?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!supabaseClient?.auth) return;
-    el.loginError.classList.add('hidden');
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
-      email: el.adminEmail.value.trim(),
-      password: el.adminPassword.value
-    });
-    if (error) {
-      el.loginError.textContent = 'Correo o contraseña incorrectos.';
-      el.loginError.classList.remove('hidden');
+    if (!filtered.length) {
+      ui.adminProductsList.innerHTML = `<li class="py-6 text-center text-xs">${q ? 'No se encontraron productos con esa búsqueda.' : 'No hay productos registrados todavía.'}</li>`;
       return;
     }
-    state.adminUser = data.user;
+
+    ui.adminProductsList.innerHTML = filtered.map((p) => {
+      const isConfirm = appState.confirmDeleteId === p.id;
+      return `
+        <li class="py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" class="w-12 h-12 rounded-xl object-cover shrink-0 border" />
+            <div class="min-w-0">
+              <h4 class="text-sm font-bold truncate">${esc(p.nombre)} ${p.oferta ? '<span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-brand text-white">Entrega inmediata</span>' : ''}</h4>
+              <p class="text-xs truncate">${esc(p.categoria)} · <strong>${fmtUSD(p.precioUSD)}</strong>${p.tallas.length ? ` · Tallas: \${esc(p.tallas.join(', '))}` : ''}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-edit-id="${p.id}" class="admin-edit-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border">Editar</button>
+            <button type="button" data-delete-id="${p.id}" class="admin-delete-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold ${isConfirm ? 'bg-rose-600 text-white' : 'border'}">${isConfirm ? '¿Confirmar?' : 'Eliminar'}</button>
+          </div>
+        </li>
+      `;
+    }).join('');
+  }
+
+  function renderImagePreviews() {
+    const imgs = (appState.formImages || []).filter((u) => u && u !== FALLBACK_IMG);
+    if (ui.prodImageUrl) {
+      ui.prodImageUrl.value = imgs.length === 1 ? imgs[0] : (imgs.length > 1 ? JSON.stringify(imgs) : '');
+    }
+    if (!ui.prodImagesPreview) return;
+    if (!imgs.length) {
+      ui.prodImagesPreview.innerHTML = '';
+      ui.prodImagesPreview.classList.add('hidden');
+      return;
+    }
+    ui.prodImagesPreview.classList.remove('hidden');
+    ui.prodImagesPreview.innerHTML = imgs.map((url, idx) => `
+      <div class="relative w-16 h-16 rounded-xl overflow-hidden border shrink-0">
+        <img src="${esc(url)}" alt="Foto ${idx + 1}" data-make-cover="${idx}" class="w-full h-full object-cover cursor-pointer" />
+        ${idx === 0 ? '<span class="absolute bottom-0 inset-x-0 bg-brand text-white text-[9px] font-bold text-center py-0.5">Principal</span>' : ''}
+        <button type="button" data-remove-img="${idx}" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/75 text-white text-xs leading-none flex items-center justify-center">×</button>
+      </div>
+    `).join('');
+  }
+
+  function resetProductForm() {
+    if (ui.prodId) ui.prodId.value = '';
+    ui.productForm?.reset();
+    appState.formImages = [];
+    renderImagePreviews();
+    if (ui.productFormTitle) ui.productFormTitle.textContent = 'Agregar nuevo producto';
+    if (ui.saveProductBtn) ui.saveProductBtn.textContent = 'Guardar producto';
+    ui.cancelEditBtn?.classList.add('hidden');
+    ui.uploadStatus?.classList.add('hidden');
+  }
+
+  function fillProductForm(p) {
+    if (ui.prodId) ui.prodId.value = p.id;
+    if (ui.prodName) ui.prodName.value = p.nombre;
+    if (ui.prodCategory) ui.prodCategory.value = p.categoria;
+    if (ui.prodPrice) ui.prodPrice.value = p.precioUSD;
+    if (ui.prodSizes) ui.prodSizes.value = (p.tallas || []).join(', ');
+    if (ui.prodDesc) ui.prodDesc.value = p.descripcion;
+    if (ui.prodOffer) ui.prodOffer.checked = Boolean(p.oferta);
+    appState.formImages = (p.imagenes || [p.imagen]).filter((u) => u && u !== FALLBACK_IMG);
+    renderImagePreviews();
+    if (ui.productFormTitle) ui.productFormTitle.textContent = `Editando: ${p.nombre}`;
+    if (ui.saveProductBtn) ui.saveProductBtn.textContent = 'Actualizar producto';
+    ui.cancelEditBtn?.classList.remove('hidden');
+    ui.productForm?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  async function loadAdminOrders() {
+    const supabaseClient = getSupabase();
+    if (!supabaseClient || !ui.adminOrdersList) return;
+    const filter = ui.ordersStatusFilter?.value || 'Todos';
+    try {
+      let query = supabaseClient.from('pedidos').select('*').order('id', { ascending: false });
+      if (filter !== 'Todos') query = query.eq('estado', filter);
+      const { data, error } = await query;
+      if (error) throw error;
+      if (ui.adminOrdersCount) ui.adminOrdersCount.textContent = (data || []).length;
+      ui.adminOrdersList.innerHTML = (data && data.length)
+        ? data.map((o) => `
+          <li class="p-4 rounded-2xl border bg-white space-y-2">
+            <div class="flex justify-between gap-2">
+              <strong class="text-sm">${esc(o.cliente_nombre || o.cliente || 'Cliente')}</strong>
+              <select data-order-id="${o.id}" class="order-status-select px-2 py-1 rounded-lg text-xs border">
+                ${['Pendiente', 'Pagado', 'Entregado', 'Cancelado'].map((st) => `<option value="\${st}" ${o.estado === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </div>
+            <p class="text-xs">${esc(o.resumen || o.detalle || '')}</p>
+          </li>
+        `).join('')
+        : '<li class="p-6 text-center text-xs">No hay pedidos en este filtro.</li>';
+    } catch {
+      ui.adminOrdersList.innerHTML = '<li class="p-6 text-center text-xs">Aún no hay pedidos registrados.</li>';
+    }
+  }
+
+  // Eventos
+  ui.openAdminBtn?.addEventListener('click', showAdminView);
+  ui.backToStoreBtn?.addEventListener('click', showStoreView);
+  ui.tabProductsBtn?.addEventListener('click', () => switchTab('products'));
+  ui.tabOrdersBtn?.addEventListener('click', () => switchTab('orders'));
+  ui.refreshOrdersBtn?.addEventListener('click', loadAdminOrders);
+  ui.ordersStatusFilter?.addEventListener('change', loadAdminOrders);
+  ui.adminRefreshProdsBtn?.addEventListener('click', loadAdminProducts);
+  ui.adminSearchInput?.addEventListener('input', renderAdminProducts);
+  ui.cancelEditBtn?.addEventListener('click', resetProductForm);
+
+  ui.adminLoginForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const supabaseClient = getSupabase();
+    if (!supabaseClient?.auth) return;
+    ui.loginError?.classList.add('hidden');
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: ui.adminEmail.value.trim(),
+      password: ui.adminPassword.value
+    });
+    if (error) {
+      if (ui.loginError) {
+        ui.loginError.textContent = 'Correo o contraseña incorrectos.';
+        ui.loginError.classList.remove('hidden');
+      }
+      return;
+    }
+    appState.adminUser = data.user;
     await showAdminView();
+    toast('Sesión iniciada');
   });
 
-  el.adminLogoutBtn?.addEventListener('click', async () => {
+  ui.adminLogoutBtn?.addEventListener('click', async () => {
+    const supabaseClient = getSupabase();
     if (supabaseClient?.auth) await supabaseClient.auth.signOut();
-    state.adminUser = null;
+    appState.adminUser = null;
     await showAdminView();
+    toast('Sesión cerrada');
   });
 
-  window.addEventListener('hashchange', () => {
-    if (window.location.hash === '#admin') showAdminView();
-    else showStoreView();
+  ui.syncBcvBtn?.addEventListener('click', () => {
+    if (typeof window.fetchLiveBCVRate === 'function') window.fetchLiveBCVRate(true);
+    else toast('Ingresa la tasa BCV manualmente y pulsa "Actualizar tasa".');
   });
 
-  if (window.location.hash === '#admin') showAdminView();
-})();
-```[cite: 3, 6, 8]
+  ui.bcvForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const nuevaTasa = Number(ui.adminBcvInput.value);
+    if (isNaN(nuevaTasa) || nuevaTasa < 0) return;
+    const supabaseClient = getSupabase();
+    if (supabaseClient && appState.adminUser) {
+      const { error } = await supabaseClient.from('configuracion').upsert({ id: 1, tasa_bcv: nuevaTasa });
+      if (error) return toast('Error: ' + error.message);
+    }
+    appState.tasaBCV = nuevaTasa;
+    if (typeof window.renderHeaderRates === 'function') window.renderHeaderRates();
+    toast('Tasa BCV actualizada');
+  });
 
-### Qué hacer con esos 4 bloques
-1. Pega el bloque 1 en `css/estilos.css`, el bloque 2 en `sw.js`, el bloque 3 en `index.html` y crea `js/admin.js` con el bloque 4[cite: 3, 6, 8].
-2. Sube esos cambios a `catalagoWeb` en GitHub y en el navegador haz **Ctrl+Shift+R** (o **Unregister** del SW en `F12 → Application`)[cite: 4, 6].
+  ui.logoForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const url = ui.adminLogoUrl.value.trim();
+    const supabaseClient = getSupabase();
+    if (supabaseClient && appState.adminUser) {
+      const { error } = await supabaseClient.from('configuracion').upsert({ id: 1, tasa_bcv: appState.tasaBCV || 0, logo_url: url });
+      if (error) return toast('Error: ' + error.message);
+    }
+    appState.logoUrl = url;
+    if (typeof window.renderStoreLogo === 'function') window.renderStoreLogo();
+    toast('Logo guardado');
+  });
+
+  ui.prodImageFile?.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []).filter((f) => f && f.type.startsWith('image/'));
+    if (!files.length) return;
+    const supabaseClient = getSupabase();
+    if (ui.uploadStatus) {
+      ui.uploadStatus.classList.remove('hidden');
+      ui.uploadStatus.textContent = `Subiendo ${files.length} foto(s)...`;
+    }
+    for (const file of files) {
+      if (supabaseClient && appState.adminUser) {
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+        const path = `prod_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.${ext}`;
+        const { error } = await supabaseClient.storage.from('productos').upload(path, file, { upsert: true });
+        if (!error) {
+          const { data } = supabaseClient.storage.from('productos').getPublicUrl(path);
+          appState.formImages.push(data.publicUrl);
+        }
+      } else {
+        const dataUrl = await new Promise((res) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.readAsDataURL(file);
+        });
+        if (dataUrl) appState.formImages.push(dataUrl);
+      }
+    }
+    renderImagePreviews();
+    if (ui.uploadStatus) ui.uploadStatus.textContent = 'Fotos listas.';
+    e.target.value = '';
+  });
+
+  ui.prodImagesPreview?.addEventListener('click', (e) => {
+    const rm = e.target.closest('[data-remove-img]');
+    if (rm) {
+      appState.formImages.splice(Number(rm.dataset.removeImg), 1);
+      renderImagePreviews();
+      return;
+    }
+    const cover = e.target.closest('[data-make-cover]');
+    if (cover) {
+      const idx = Number(cover.dataset.makeCover);
+      if (idx > 0) {
+        const [picked] = appState.formImages.splice(idx, 1);
+        appState.formImages.unshift(
