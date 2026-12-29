@@ -198,3 +198,44 @@ input.option-radio:checked + .option-pill {
   padding: 0.75rem 1.15rem; border-radius: 9999px; color: #fff; border: none; box-shadow: 0 10px 25px rgba(63,8,32,0.28);
 }
 .no-tailwind footer { background: #3F0820; color: #dfd6e8; padding: 2.5rem 1rem; margin-top: 3rem; }
+/* Compaginación visual de #admin-view con la paleta Lilac / Deep Plum / Velvet Green */
+#admin-view {
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+}
+
+#admin-view header {
+  background-color: var(--bg-surface-elevated);
+  border-color: var(--border-soft);
+}
+
+#admin-view section,
+#admin-view #admin-login-box,
+#admin-view #admin-dashboard > div > div.bg-white {
+  background-color: var(--bg-surface);
+  border-color: var(--border-soft);
+  color: var(--ink-primary);
+}
+
+#admin-view input,
+#admin-view select,
+#admin-view textarea {
+  background-color: var(--bg-surface-elevated);
+  color: var(--ink-primary);
+  border-color: var(--border-soft);
+}
+
+#admin-view .bg-brand,
+#admin-view #login-submit-btn,
+#admin-view #save-product-btn,
+#admin-view #tab-products-btn.bg-brand {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+#admin-view .bg-brand:hover,
+#admin-view #login-submit-btn:hover,
+#admin-view #save-product-btn:hover {
+  background-color: var(--accent-hover);
+}
+
