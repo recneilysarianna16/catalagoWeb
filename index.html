@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Catálogo Web — Tienda Online</title>
-  <meta name="theme-color" content="#BE185D" />
+  <meta name="theme-color" content="#3F0820" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
@@ -15,16 +15,16 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
   <link rel="stylesheet" href="./css/estilos.css" />
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased">
+<body class="surface-lilac-soft text-[#3F0820] antialiased">
 
   <!-- ======================================================================= -->
   <!-- VISTA PÚBLICA DE LA TIENDA                                              -->
   <!-- ======================================================================= -->
   <div id="store-view">
-    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md text-white border-b border-white/10 shadow-sm">
+    <header class="sticky top-0 z-30 bg-[#3F0820]/95 backdrop-blur-md text-white border-b border-white/10 shadow-sm">
       <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
         <a href="#inicio" class="min-w-0 flex items-center gap-2.5">
-          <span class="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center font-black text-sm shrink-0 shadow overflow-hidden">
+          <span class="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center font-black text-sm shrink-0 shadow overflow-hidden border border-white/20">
             <img id="store-logo-img" src="" alt="Logo" class="hidden w-full h-full object-cover" />
             <span id="store-logo-letter">A</span>
           </span>
@@ -32,8 +32,8 @@
             <h1 id="store-name" class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
               Cargando tienda...
             </h1>
-            <p id="bcv-badge" class="text-[11px] text-slate-300 truncate">
-              Tasa BCV: <strong id="bcv-rate-text" class="text-emerald-400">Bs. 0,00</strong>
+            <p id="bcv-badge" class="text-[11px] text-[#dfd6e8] truncate">
+              Tasa BCV: <strong id="bcv-rate-text" class="text-[#79c974]">Bs. 0,00</strong>
             </p>
           </div>
         </a>
@@ -50,7 +50,7 @@
             </svg>
             <span
               id="header-cart-badge"
-              class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-white text-[10px] font-extrabold flex items-center justify-center"
+              class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#52AE4C] text-white text-[10px] font-extrabold flex items-center justify-center"
             >0</span>
           </button>
 
@@ -67,12 +67,12 @@
         </div>
       </div>
 
-      <nav id="mobile-menu" class="hidden bg-white text-slate-800 border-t border-slate-200 px-4 py-4 shadow-xl">
+      <nav id="mobile-menu" class="hidden bg-white text-[#3F0820] border-t border-[#C9BBD8] px-4 py-4 shadow-xl">
         <div class="max-w-5xl mx-auto space-y-1.5">
           <a href="#inicio" class="menu-nav-link block px-4 py-2.5 rounded-xl bg-brand text-white font-semibold text-sm">Inicio</a>
-          <a href="#ofertas" class="menu-nav-link block px-4 py-2.5 rounded-xl hover:bg-slate-100 font-medium text-sm">Entrega inmediata</a>
-          <a href="#catalogo" class="menu-nav-link block px-4 py-2.5 rounded-xl hover:bg-slate-100 font-medium text-sm">Todos los productos</a>
-          <a href="#faq" class="menu-nav-link block px-4 py-2.5 rounded-xl hover:bg-slate-100 font-medium text-sm">Preguntas frecuentes</a>
+          <a href="#ofertas" class="menu-nav-link block px-4 py-2.5 rounded-xl hover:bg-[#dfd6e8]/60 font-medium text-sm">Entrega inmediata</a>
+          <a href="#catalogo" class="menu-nav-link block px-4 py-2.5 rounded-xl hover:bg-[#dfd6e8]/60 font-medium text-sm">Todos los productos</a>
+          <a href="#faq" class="menu-nav-link block px-4 py-2.5 rounded-xl hover:bg-[#dfd6e8]/60 font-medium text-sm">Preguntas frecuentes</a>
 
           <div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-center gap-3">
             <a
@@ -80,7 +80,7 @@
               href="#"
               target="_blank"
               rel="noopener noreferrer"
-              class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition"
+              class="w-10 h-10 rounded-full bg-[#C9BBD8]/60 hover:bg-[#C9BBD8] flex items-center justify-center text-[#3F0820] transition"
               aria-label="Instagram"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -94,7 +94,7 @@
               href="#"
               target="_blank"
               rel="noopener noreferrer"
-              class="w-10 h-10 rounded-full bg-emerald-50 hover:bg-emerald-100 flex items-center justify-center text-emerald-600 transition"
+              class="w-10 h-10 rounded-full bg-[#52AE4C]/15 hover:bg-[#52AE4C]/25 flex items-center justify-center text-[#3f8a3b] transition"
               aria-label="WhatsApp"
             >
               <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
@@ -109,7 +109,7 @@
     <section id="inicio" class="hero-gradient text-white px-4 py-12 sm:py-16">
       <div class="max-w-5xl mx-auto text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-8">
         <div class="max-w-xl">
-          <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-white/90 text-xs font-semibold tracking-wide mb-3">
+          <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-white/95 text-xs font-semibold tracking-wide mb-3">
             Catálogo Oficial
           </span>
           <h2 id="hero-title" class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
@@ -121,7 +121,7 @@
           <div class="mt-6 flex flex-col sm:flex-row gap-3">
             <a
               href="#catalogo"
-              class="px-6 py-3 rounded-full bg-white text-slate-900 font-bold text-sm shadow-lg hover:bg-slate-100 transition text-center"
+              class="px-6 py-3 rounded-full bg-white text-[#3F0820] font-bold text-sm shadow-lg hover:bg-[#dfd6e8] transition text-center"
             >
               VER PRODUCTOS
             </a>
@@ -144,13 +144,13 @@
 
     <section class="max-w-5xl mx-auto px-4 pt-10 pb-4">
       <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mb-5">
-        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#3F0820]">
           Explora por categoría
         </h2>
         <select
           id="explore-category-select"
           aria-label="Seleccionar categoría"
-          class="w-full sm:w-64 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl shadow-xs ring-brand"
+          class="w-full sm:w-64 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#3F0820] bg-white border border-[#C9BBD8] rounded-xl shadow-xs ring-brand"
         >
           <option value="">Ir a una categoría...</option>
         </select>
@@ -160,7 +160,7 @@
         <button
           id="toggle-all-cats-btn"
           type="button"
-          class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:border-brand hover:text-brand text-xs font-bold text-slate-700 shadow-xs transition"
+          class="px-4 py-2 rounded-xl border border-[#C9BBD8] bg-white hover:border-brand hover:text-brand text-xs font-bold text-[#3F0820] shadow-xs transition"
         >
           Ver todas las categorías
         </button>
@@ -170,17 +170,17 @@
     <section id="ofertas" class="max-w-5xl mx-auto px-4 pt-8 pb-4 hidden">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Entrega inmediata</h2>
-          <p class="text-xs text-slate-500">Productos disponibles para entrega inmediata</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[#3F0820]">Entrega inmediata</h2>
+          <p class="text-xs text-[#675274]">Productos disponibles para entrega inmediata</p>
         </div>
       </div>
       <div id="offers-carousel" class="flex gap-4 overflow-x-auto no-scrollbar pb-3 snap-x snap-mandatory"></div>
     </section>
 
     <section id="catalogo" class="max-w-5xl mx-auto px-4 pt-8 pb-10">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs mb-6 space-y-3">
+      <div class="bg-white rounded-2xl border border-[#C9BBD8] p-4 shadow-xs mb-6 space-y-3">
         <div class="relative">
-          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#675274]">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
@@ -190,13 +190,13 @@
             type="search"
             placeholder="Buscar productos por nombre o descripción..."
             aria-label="Buscar productos"
-            class="w-full pl-10 pr-10 py-2.5 text-sm bg-slate-100 border border-transparent rounded-xl text-slate-800 placeholder-slate-400 transition ring-brand focus:bg-white"
+            class="w-full pl-10 pr-10 py-2.5 text-sm bg-[#dfd6e8]/55 border border-transparent rounded-xl text-[#3F0820] placeholder-[#675274] transition ring-brand focus:bg-white"
           />
           <button
             id="clear-search-btn"
             type="button"
             aria-label="Limpiar búsqueda"
-            class="hidden absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
+            class="hidden absolute inset-y-0 right-0 flex items-center pr-3 text-[#675274] hover:text-[#3F0820]"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -208,10 +208,10 @@
       </div>
 
       <div class="flex items-center justify-between mb-4 gap-2">
-        <p id="results-count" class="text-xs sm:text-sm font-medium text-slate-500">
+        <p id="results-count" class="text-xs sm:text-sm font-medium text-[#675274]">
           Cargando productos...
         </p>
-        <span id="db-status-pill" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-200/70 text-slate-600">
+        <span id="db-status-pill" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#C9BBD8]/60 text-[#3F0820]">
           Modo Demo
         </span>
       </div>
@@ -219,18 +219,18 @@
       <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
 
       <nav id="pagination-wrap" aria-label="Paginación del catálogo" class="hidden mt-8 flex flex-col items-center gap-2.5">
-        <div id="pagination-controls" class="inline-flex items-center rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden divide-x divide-slate-200 max-w-full overflow-x-auto"></div>
-        <p id="pagination-summary" class="text-xs font-medium text-slate-500"></p>
+        <div id="pagination-controls" class="inline-flex items-center rounded-xl border border-[#C9BBD8] bg-white shadow-xs overflow-hidden divide-x divide-[#C9BBD8]/60 max-w-full overflow-x-auto"></div>
+        <p id="pagination-summary" class="text-xs font-medium text-[#675274]"></p>
       </nav>
 
-      <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-slate-200">
-        <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+      <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-[#C9BBD8]">
+        <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-[#dfd6e8] flex items-center justify-center text-[#675274]">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         </div>
-        <h3 class="text-base font-semibold text-slate-800 mb-1">No encontramos productos</h3>
-        <p class="text-sm text-slate-500 mb-4">Prueba con otra palabra o selecciona otra categoría.</p>
+        <h3 class="text-base font-semibold text-[#3F0820] mb-1">No encontramos productos</h3>
+        <p class="text-sm text-[#675274] mb-4">Prueba con otra palabra o selecciona otra categoría.</p>
         <button
           id="reset-filters-btn"
           type="button"
@@ -242,25 +242,25 @@
     </section>
 
     <section id="faq" class="max-w-3xl mx-auto px-4 pt-4 pb-12">
-      <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 text-center mb-6">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-[#3F0820] text-center mb-6">
         Preguntas frecuentes
       </h2>
       <div id="faq-list" class="space-y-2.5"></div>
     </section>
 
-    <footer class="bg-slate-900 text-slate-300 pt-12 pb-28 sm:pb-14 px-4">
+    <footer class="bg-[#3F0820] text-[#dfd6e8] pt-12 pb-28 sm:pb-14 px-4">
       <div class="max-w-5xl mx-auto">
         <div class="text-center max-w-xl mx-auto mb-10">
           <h3 id="footer-about-title" class="text-lg font-bold text-white mb-2">Acerca de la tienda</h3>
-          <p id="footer-about-text" class="text-sm text-slate-400 leading-relaxed mb-4"></p>
+          <p id="footer-about-text" class="text-sm text-[#dfd6e8]/85 leading-relaxed mb-4"></p>
           <div id="footer-badges" class="flex flex-wrap justify-center gap-2"></div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 py-8 border-t border-white/10">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 py-8 border-t border-white/15">
           <div class="grid grid-cols-2 gap-6 text-sm">
             <div>
               <h4 class="font-bold text-white mb-3">Enlaces útiles</h4>
-              <ul class="space-y-2 text-slate-400">
+              <ul class="space-y-2 text-[#dfd6e8]/80">
                 <li><a href="#inicio" class="hover:text-white transition">Inicio</a></li>
                 <li><a href="#ofertas" class="hover:text-white transition">Entrega inmediata</a></li>
                 <li><a href="#catalogo" class="hover:text-white transition">Catálogo</a></li>
@@ -269,7 +269,7 @@
             </div>
             <div>
               <h4 class="font-bold text-white mb-3">Ubicación</h4>
-              <ul id="footer-locations" class="space-y-2 text-slate-400 text-xs sm:text-sm"></ul>
+              <ul id="footer-locations" class="space-y-2 text-[#dfd6e8]/80 text-xs sm:text-sm"></ul>
             </div>
           </div>
 
@@ -280,9 +280,9 @@
               href="#"
               target="_blank"
               rel="noopener noreferrer"
-              class="flex items-center gap-3 p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition"
+              class="flex items-center gap-3 p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 transition"
             >
-              <span class="w-9 h-9 rounded-lg bg-pink-600 text-white flex items-center justify-center shrink-0">
+              <span class="w-9 h-9 rounded-lg bg-[#C9BBD8] text-[#3F0820] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                   <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
                   <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"></path>
@@ -290,7 +290,7 @@
                 </svg>
               </span>
               <div class="min-w-0">
-                <span class="block text-[11px] text-slate-400">Instagram</span>
+                <span class="block text-[11px] text-[#dfd6e8]/75">Instagram</span>
                 <span id="footer-instagram-handle" class="block text-sm font-bold text-white truncate">@tutienda</span>
               </div>
             </a>
@@ -300,33 +300,33 @@
               href="#"
               target="_blank"
               rel="noopener noreferrer"
-              class="flex items-center gap-3 p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition"
+              class="flex items-center gap-3 p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 transition"
             >
-              <span class="w-9 h-9 rounded-lg bg-emerald-500 text-white flex items-center justify-center shrink-0">
+              <span class="w-9 h-9 rounded-lg bg-[#52AE4C] text-white flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
                   <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969s-4.453-10-9.969-10zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.328-1.766-.656-3.094-1.344-5.109-4.484-5.266-4.688-.156-.203-1.266-1.688-1.266-3.219 0-1.531.797-2.281 1.078-2.594.281-.313.609-.391.813-.391.203 0 .406 0 .578.016.188.016.438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.344-.313.531-.156.188-.328.422-.469.563-.156.156-.328.328-.141.656.188.328.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.625 1.609.328.156.516.125.703-.094.188-.219.813-.953 1.031-1.281.219-.328.438-.281.734-.172.297.109 1.891.891 2.219 1.047.328.156.547.234.625.375.078.141.078.813-.172 1.516z" />
                 </svg>
               </span>
               <div class="min-w-0">
-                <span class="block text-[11px] text-slate-400">WhatsApp</span>
+                <span class="block text-[11px] text-[#dfd6e8]/75">WhatsApp</span>
                 <span id="footer-whatsapp-text" class="block text-sm font-bold text-white truncate">+58 412 0000000</span>
               </div>
             </a>
 
-            <p id="footer-schedule" class="text-xs text-slate-400 pt-1 text-center sm:text-left"></p>
+            <p id="footer-schedule" class="text-xs text-[#dfd6e8]/75 pt-1 text-center sm:text-left"></p>
           </div>
         </div>
 
-        <div class="pt-6 border-t border-white/10 text-center space-y-2 text-xs text-slate-400">
+        <div class="pt-6 border-t border-white/15 text-center space-y-2 text-xs text-[#dfd6e8]/80">
           <p id="footer-copyright"></p>
           <p id="footer-developer-wrap" class="hidden">
-            Desarrollado por <span id="footer-developer" class="px-2 py-0.5 rounded-md border border-white/20 text-white font-semibold"></span>
+            Desarrollado por <span id="footer-developer" class="px-2 py-0.5 rounded-md border border-white/25 text-white font-semibold"></span>
           </p>
           <div id="footer-admin-wrap" class="hidden pt-2">
             <button
               id="open-admin-btn"
               type="button"
-              class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-white transition py-1 px-3 rounded-lg"
+              class="inline-flex items-center gap-1.5 text-xs font-medium text-[#dfd6e8]/70 hover:text-white transition py-1 px-3 rounded-lg"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -343,7 +343,7 @@
         id="floating-cart-btn"
         type="button"
         aria-label="Abrir carrito de compras"
-        class="pointer-events-auto w-full sm:w-auto flex items-center justify-between sm:justify-center gap-4 px-5 py-3.5 rounded-2xl bg-brand text-white shadow-xl shadow-slate-900/25 transition transform active:scale-95"
+        class="pointer-events-auto w-full sm:w-auto flex items-center justify-between sm:justify-center gap-4 px-5 py-3.5 rounded-2xl bg-brand text-white shadow-xl shadow-[#3F0820]/30 transition transform active:scale-95"
       >
         <div class="flex items-center gap-2.5">
           <div class="relative">
@@ -352,7 +352,7 @@
             </svg>
             <span
               id="cart-count-badge"
-              class="absolute -top-2 -right-2.5 min-w-[20px] h-5 px-1 rounded-full bg-white text-brand text-xs font-extrabold flex items-center justify-center shadow"
+              class="absolute -top-2 -right-2.5 min-w-[20px] h-5 px-1 rounded-full bg-[#52AE4C] text-white text-xs font-extrabold flex items-center justify-center shadow"
             >
               0
             </span>
@@ -368,8 +368,8 @@
   <!-- ======================================================================= -->
   <!-- PANEL DE ADMINISTRACIÓN (#admin)                                        -->
   <!-- ======================================================================= -->
-  <div id="admin-view" class="hidden min-h-screen bg-slate-100 pb-12">
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+  <div id="admin-view" class="hidden min-h-screen surface-lilac-soft pb-12">
+    <header class="bg-white border-b border-[#C9BBD8] sticky top-0 z-30">
       <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <span class="w-8 h-8 rounded-xl bg-brand text-white flex items-center justify-center shrink-0">
@@ -378,22 +378,22 @@
             </svg>
           </span>
           <div class="min-w-0">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">Administrador de Catálogo</h2>
-            <p id="admin-mode-label" class="text-xs text-slate-500 truncate">Conectando...</p>
+            <h2 class="text-base sm:text-lg font-bold text-[#3F0820] truncate">Administrador de Catálogo</h2>
+            <p id="admin-mode-label" class="text-xs text-[#675274] truncate">Conectando...</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button
             id="admin-logout-btn"
             type="button"
-            class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
+            class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-700 hover:bg-rose-50 transition"
           >
             Cerrar sesión
           </button>
           <button
             id="back-to-store-btn"
             type="button"
-            class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition"
+            class="px-3.5 py-2 rounded-xl bg-[#3F0820] text-white text-xs font-semibold hover:bg-[#2c0516] transition"
           >
             ← Ver tienda
           </button>
@@ -402,29 +402,29 @@
     </header>
 
     <div class="max-w-4xl mx-auto px-4 py-6">
-      <section id="admin-login-box" class="hidden max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-        <h3 class="text-lg font-bold text-slate-900 mb-1">Iniciar sesión</h3>
-        <p class="text-xs text-slate-500 mb-5">Ingresa con tu usuario administrador creado en Supabase.</p>
+      <section id="admin-login-box" class="hidden max-w-md mx-auto bg-white rounded-2xl border border-[#C9BBD8] p-6 shadow-sm">
+        <h3 class="text-lg font-bold text-[#3F0820] mb-1">Iniciar sesión</h3>
+        <p class="text-xs text-[#675274] mb-5">Ingresa con tu usuario administrador creado en Supabase.</p>
 
         <form id="admin-login-form" class="space-y-4">
           <div>
-            <label for="admin-email" class="block text-xs font-semibold text-slate-700 mb-1">Correo electrónico</label>
+            <label for="admin-email" class="block text-xs font-semibold text-[#3F0820] mb-1">Correo electrónico</label>
             <input
               id="admin-email"
               type="email"
               required
               placeholder="admin@tutienda.com"
-              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+              class="w-full px-3.5 py-2.5 text-sm bg-[#dfd6e8]/45 border border-[#C9BBD8] rounded-xl ring-brand focus:bg-white"
             />
           </div>
           <div>
-            <label for="admin-password" class="block text-xs font-semibold text-slate-700 mb-1">Contraseña</label>
+            <label for="admin-password" class="block text-xs font-semibold text-[#3F0820] mb-1">Contraseña</label>
             <input
               id="admin-password"
               type="password"
               required
               placeholder="••••••••"
-              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+              class="w-full px-3.5 py-2.5 text-sm bg-[#dfd6e8]/45 border border-[#C9BBD8] rounded-xl ring-brand focus:bg-white"
             />
           </div>
           <p id="login-error" class="hidden text-xs font-medium text-rose-600"></p>
@@ -439,7 +439,7 @@
       </section>
 
       <div id="admin-dashboard" class="hidden space-y-6">
-        <div class="flex gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
+        <div class="flex gap-2 bg-white p-1.5 rounded-2xl border border-[#C9BBD8] shadow-xs">
           <button
             id="tab-products-btn"
             type="button"
@@ -450,10 +450,10 @@
           <button
             id="tab-orders-btn"
             type="button"
-            class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1.5"
+            class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-[#3F0820] hover:bg-[#dfd6e8]/60 transition flex items-center justify-center gap-1.5"
           >
             <span>Pedidos recibidos</span>
-            <span id="admin-orders-count" class="px-1.5 py-0.5 text-[11px] rounded-full bg-slate-200 text-slate-700">0</span>
+            <span id="admin-orders-count" class="px-1.5 py-0.5 text-[11px] rounded-full bg-[#C9BBD8]/70 text-[#3F0820]">0</span>
           </button>
         </div>
 
@@ -465,11 +465,11 @@
             </p>
           </div>
 
-          <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-            <h3 class="text-sm font-bold text-slate-900 mb-3">Tasa de cambio BCV del día</h3>
+          <section class="bg-white rounded-2xl border border-[#C9BBD8] p-5 shadow-xs">
+            <h3 class="text-sm font-bold text-[#3F0820] mb-3">Tasa de cambio BCV del día</h3>
             <form id="bcv-form" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
               <div class="flex-1">
-                <label for="admin-bcv-input" class="block text-xs font-medium text-slate-600 mb-1">
+                <label for="admin-bcv-input" class="block text-xs font-medium text-[#675274] mb-1">
                   Bolívares por 1 USD (pon 0 para ocultar Bs.)
                 </label>
                 <input
@@ -478,14 +478,14 @@
                   step="0.01"
                   min="0"
                   required
-                  class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+                  class="w-full px-3.5 py-2.5 text-sm bg-[#dfd6e8]/45 border border-[#C9BBD8] rounded-xl ring-brand focus:bg-white"
                 />
               </div>
               <div class="flex gap-2 shrink-0">
                 <button
                   id="sync-bcv-btn"
                   type="button"
-                  class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition"
+                  class="px-4 py-2.5 rounded-xl border border-[#C9BBD8] bg-white hover:bg-[#dfd6e8]/50 text-[#3F0820] text-xs sm:text-sm font-semibold transition"
                 >
                   Consultar BCV hoy
                 </button>
@@ -499,11 +499,11 @@
             </form>
           </section>
 
-          <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-            <h3 class="text-sm font-bold text-slate-900 mb-3">Logo de la tienda</h3>
+          <section class="bg-white rounded-2xl border border-[#C9BBD8] p-5 shadow-xs">
+            <h3 class="text-sm font-bold text-[#3F0820] mb-3">Logo de la tienda</h3>
             <form id="logo-form" class="space-y-3">
               <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-xl bg-brand text-white flex items-center justify-center font-black text-lg shrink-0 overflow-hidden border border-slate-200">
+                <div class="w-12 h-12 rounded-xl bg-brand text-white flex items-center justify-center font-black text-lg shrink-0 overflow-hidden border border-[#C9BBD8]">
                   <img id="admin-logo-preview" src="" alt="Vista previa logo" class="hidden w-full h-full object-cover" />
                   <span id="admin-logo-letter">A</span>
                 </div>
@@ -512,16 +512,16 @@
                     id="admin-logo-url"
                     type="text"
                     placeholder="Pega enlace del logo o sube una imagen..."
-                    class="flex-1 px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+                    class="flex-1 px-3.5 py-2 text-sm bg-[#dfd6e8]/45 border border-[#C9BBD8] rounded-xl ring-brand focus:bg-white"
                   />
-                  <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition shrink-0">
+                  <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-[#C9BBD8] bg-white hover:bg-[#dfd6e8]/50 text-xs font-semibold text-[#3F0820] transition shrink-0">
                     <span id="upload-logo-label">Subir logo</span>
                     <input id="admin-logo-file" type="file" accept="image/*" class="sr-only" />
                   </label>
                 </div>
               </div>
               <div class="flex items-center justify-between gap-3">
-                <p id="upload-logo-status" class="text-xs text-slate-500"></p>
+                <p id="upload-logo-status" class="text-xs text-[#675274]"></p>
                 <button
                   type="submit"
                   class="px-5 py-2 rounded-xl bg-brand text-white text-xs sm:text-sm font-bold transition shrink-0"
@@ -532,13 +532,13 @@
             </form>
           </section>
 
-          <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <section class="bg-white rounded-2xl border border-[#C9BBD8] p-5 shadow-xs">
             <div class="flex items-center justify-between gap-2 mb-4">
-              <h3 id="product-form-title" class="text-sm font-bold text-slate-900">Agregar nuevo producto</h3>
+              <h3 id="product-form-title" class="text-sm font-bold text-[#3F0820]">Agregar nuevo producto</h3>
               <button
                 id="cancel-edit-btn"
                 type="button"
-                class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg bg-slate-100"
+                class="hidden text-xs font-semibold text-[#3F0820] hover:bg-[#C9BBD8]/60 px-2.5 py-1 rounded-lg bg-[#dfd6e8]"
               >
                 Cancelar edición
               </button>
@@ -548,31 +548,31 @@
               <input type="hidden" id="prod-id" value="" />
 
               <div>
-                <label for="prod-name" class="block text-xs font-semibold text-slate-700 mb-1">Nombre del producto *</label>
+                <label for="prod-name" class="block text-xs font-semibold text-[#3F0820] mb-1">Nombre del producto *</label>
                 <input
                   id="prod-name"
                   type="text"
                   required
                   placeholder="Ej: Camisa Polo Piqué"
-                  class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+                  class="w-full px-3.5 py-2 text-sm bg-[#dfd6e8]/45 border border-[#C9BBD8] rounded-xl ring-brand focus:bg-white"
                 />
               </div>
 
               <div>
-                <label for="prod-category" class="block text-xs font-semibold text-slate-700 mb-1">Categoría *</label>
+                <label for="prod-category" class="block text-xs font-semibold text-[#3F0820] mb-1">Categoría *</label>
                 <input
                   id="prod-category"
                   type="text"
                   required
                   list="category-suggestions"
                   placeholder="Ej: Camisas"
-                  class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+                  class="w-full px-3.5 py-2 text-sm bg-[#dfd6e8]/45 border border-[#C9BBD8] rounded-xl ring-brand focus:bg-white"
                 />
                 <datalist id="category-suggestions"></datalist>
               </div>
 
               <div>
-                <label for="prod-price" class="block text-xs font-semibold text-slate-700 mb-1">Precio en USD *</label>
+                <label for="prod-price" class="block text-xs font-semibold text-[#3F0820] mb-1">Precio en USD *</label>
                 <input
                   id="prod-price"
                   type="number"
@@ -580,48 +580,48 @@
                   min="0"
                   required
                   placeholder="19.99"
-                  class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+                  class="w-full px-3.5 py-2 text-sm bg-[#dfd6e8]/45 border border-[#C9BBD8] rounded-xl ring-brand focus:bg-white"
                 />
               </div>
 
               <div>
-                <label for="prod-sizes" class="block text-xs font-semibold text-slate-700 mb-1">Tallas / opciones (separadas por coma)</label>
+                <label for="prod-sizes" class="block text-xs font-semibold text-[#3F0820] mb-1">Tallas / opciones (separadas por coma)</label>
                 <input
                   id="prod-sizes"
                   type="text"
                   placeholder="Ej: S, M, L, XL (opcional)"
-                  class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+                  class="w-full px-3.5 py-2 text-sm bg-[#dfd6e8]/45 border border-[#C9BBD8] rounded-xl ring-brand focus:bg-white"
                 />
               </div>
 
               <div class="sm:col-span-2">
-                <label for="prod-desc" class="block text-xs font-semibold text-slate-700 mb-1">Descripción corta *</label>
+                <label for="prod-desc" class="block text-xs font-semibold text-[#3F0820] mb-1">Descripción corta *</label>
                 <textarea
                   id="prod-desc"
                   rows="2"
                   required
                   placeholder="Material, corte, detalles clave..."
-                  class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+                  class="w-full px-3.5 py-2 text-sm bg-[#dfd6e8]/45 border border-[#C9BBD8] rounded-xl ring-brand focus:bg-white"
                 ></textarea>
               </div>
 
               <div class="sm:col-span-2">
                 <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                  <input id="prod-offer" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
-                  <span class="text-xs font-semibold text-slate-700">Disponible para "Entrega inmediata"</span>
+                  <input id="prod-offer" type="checkbox" class="w-4 h-4 rounded border-[#C9BBD8] text-[#52AE4C] focus:ring-[#52AE4C]" />
+                  <span class="text-xs font-semibold text-[#3F0820]">Disponible para "Entrega inmediata"</span>
                 </label>
               </div>
 
               <div class="sm:col-span-2 space-y-2">
-                <label for="prod-image-url" class="block text-xs font-semibold text-slate-700">Fotos del producto (puedes subir varias a la vez para distintos estampados)</label>
+                <label for="prod-image-url" class="block text-xs font-semibold text-[#3F0820]">Fotos del producto (puedes subir varias a la vez para distintos estampados)</label>
                 <div class="flex flex-col sm:flex-row gap-2">
                   <input
                     id="prod-image-url"
                     type="text"
                     placeholder="https://... o sube varias fotos"
-                    class="flex-1 px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+                    class="flex-1 px-3.5 py-2 text-sm bg-[#dfd6e8]/45 border border-[#C9BBD8] rounded-xl ring-brand focus:bg-white"
                   />
-                  <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition shrink-0">
+                  <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-[#C9BBD8] bg-white hover:bg-[#dfd6e8]/50 text-xs font-semibold text-[#3F0820] transition shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                     </svg>
@@ -629,7 +629,7 @@
                     <input id="prod-image-file" type="file" accept="image/*" multiple class="sr-only" />
                   </label>
                 </div>
-                <p id="upload-status" class="hidden text-xs text-slate-500"></p>
+                <p id="upload-status" class="hidden text-xs text-[#675274]"></p>
                 <div id="prod-images-preview" class="hidden flex flex-wrap gap-2 pt-1"></div>
               </div>
 
@@ -645,13 +645,13 @@
             </form>
           </section>
 
-          <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+          <section class="bg-white rounded-2xl border border-[#C9BBD8] p-5 shadow-xs space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-slate-900">Productos en catálogo (<span id="admin-prod-count">0</span>)</h3>
+              <h3 class="text-sm font-bold text-[#3F0820]">Productos en catálogo (<span id="admin-prod-count">0</span>)</h3>
               <button
                 id="admin-refresh-prods-btn"
                 type="button"
-                class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition"
+                class="px-3 py-1.5 rounded-lg border border-[#C9BBD8] bg-[#dfd6e8]/50 hover:bg-[#C9BBD8]/60 text-xs font-semibold text-[#3F0820] transition"
               >
                 ↻ Actualizar lista
               </button>
@@ -660,23 +660,23 @@
               id="admin-search-input"
               type="search"
               placeholder="Buscar en tu inventario por nombre o categoría..."
-              class="w-full px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white"
+              class="w-full px-3.5 py-2 text-xs sm:text-sm bg-[#dfd6e8]/45 border border-[#C9BBD8] rounded-xl ring-brand focus:bg-white"
             />
-            <ul id="admin-products-list" class="divide-y divide-slate-100"></ul>
+            <ul id="admin-products-list" class="divide-y divide-[#C9BBD8]/40"></ul>
           </section>
         </div>
 
         <div id="admin-tab-orders" class="hidden space-y-4">
-          <div class="flex items-center justify-between bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="flex items-center justify-between bg-white rounded-2xl border border-[#C9BBD8] p-4 shadow-xs">
             <div>
-              <h3 class="text-sm font-bold text-slate-900">Historial de pedidos</h3>
-              <p class="text-xs text-slate-500">Se registran automáticamente cuando el cliente envía su pedido por WhatsApp.</p>
+              <h3 class="text-sm font-bold text-[#3F0820]">Historial de pedidos</h3>
+              <p class="text-xs text-[#675274]">Se registran automáticamente cuando el cliente envía su pedido por WhatsApp.</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <select
                 id="orders-status-filter"
                 aria-label="Filtrar pedidos por estado"
-                class="px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700"
+                class="px-2.5 py-2 rounded-xl border border-[#C9BBD8] bg-[#dfd6e8]/45 text-xs font-semibold text-[#3F0820]"
               >
                 <option value="Todos">Todos</option>
                 <option value="Pendiente">Pendiente</option>
@@ -687,7 +687,7 @@
               <button
                 id="refresh-orders-btn"
                 type="button"
-                class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition shrink-0"
+                class="px-3.5 py-2 rounded-xl bg-[#dfd6e8]/60 hover:bg-[#C9BBD8]/70 text-xs font-semibold text-[#3F0820] transition shrink-0"
               >
                 Actualizar
               </button>
@@ -700,48 +700,48 @@
   </div>
 
   <!-- MODAL SELECTOR DE TALLA OBLIGATORIO -->
-  <div id="size-picker-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="size-picker-modal" class="hidden fixed inset-0 z-50 bg-[#3F0820]/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl overflow-hidden p-5 space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <img id="size-picker-img" src="" alt="" class="w-14 h-14 rounded-xl object-cover bg-slate-100 border border-slate-200 shrink-0" />
+          <img id="size-picker-img" src="" alt="" class="w-14 h-14 rounded-xl object-cover bg-[#dfd6e8] border border-[#C9BBD8] shrink-0" />
           <div class="min-w-0">
             <span class="block text-[11px] font-bold uppercase tracking-wider text-brand">Selecciona una talla</span>
-            <h3 id="size-picker-title" class="text-sm font-extrabold text-slate-900 truncate">Producto</h3>
-            <p id="size-picker-price" class="text-xs font-semibold text-slate-500 mt-0.5">$0.00</p>
+            <h3 id="size-picker-title" class="text-sm font-extrabold text-[#3F0820] truncate">Producto</h3>
+            <p id="size-picker-price" class="text-xs font-semibold text-[#675274] mt-0.5">$0.00</p>
           </div>
         </div>
-        <button id="size-picker-close" type="button" aria-label="Cerrar" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+        <button id="size-picker-close" type="button" aria-label="Cerrar" class="p-1.5 rounded-lg text-[#675274] hover:bg-[#dfd6e8] hover:text-[#3F0820]">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
       <div id="size-picker-options" class="flex flex-wrap gap-2"></div>
-      <p class="text-[11px] text-slate-500">Toca la talla que deseas para agregar el producto al carrito.</p>
+      <p class="text-[11px] text-[#675274]">Toca la talla que deseas para agregar el producto al carrito.</p>
     </div>
   </div>
 
   <!-- MODAL VISOR DE FOTOS / ESTAMPADOS -->
-  <div id="gallery-modal" class="hidden fixed inset-0 z-50 bg-slate-900/85 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="gallery-modal" class="hidden fixed inset-0 z-50 bg-[#3F0820]/85 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="relative w-full max-w-lg bg-white rounded-2xl overflow-hidden shadow-2xl">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#C9BBD8]/50">
         <div class="min-w-0">
-          <h3 id="gallery-title" class="text-sm font-bold text-slate-900 truncate">Producto</h3>
-          <p id="gallery-counter" class="text-[11px] text-slate-500">Foto 1 de 1</p>
+          <h3 id="gallery-title" class="text-sm font-bold text-[#3F0820] truncate">Producto</h3>
+          <p id="gallery-counter" class="text-[11px] text-[#675274]">Foto 1 de 1</p>
         </div>
-        <button id="gallery-close-btn" type="button" aria-label="Cerrar galería" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+        <button id="gallery-close-btn" type="button" aria-label="Cerrar galería" class="p-1.5 rounded-lg text-[#675274] hover:bg-[#dfd6e8]">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
-      <div class="relative bg-slate-100 aspect-square sm:aspect-[4/3] flex items-center justify-center overflow-hidden">
+      <div class="relative bg-[#dfd6e8]/50 aspect-square sm:aspect-[4/3] flex items-center justify-center overflow-hidden">
         <img id="gallery-main-img" src="" alt="Vista ampliada" class="w-full h-full object-contain" />
-        <button id="gallery-prev-btn" type="button" aria-label="Foto anterior" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-slate-800 shadow-md flex items-center justify-center font-bold text-lg hover:bg-white">‹</button>
-        <button id="gallery-next-btn" type="button" aria-label="Foto siguiente" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-slate-800 shadow-md flex items-center justify-center font-bold text-lg hover:bg-white">›</button>
+        <button id="gallery-prev-btn" type="button" aria-label="Foto anterior" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-[#3F0820] shadow-md flex items-center justify-center font-bold text-lg hover:bg-white">‹</button>
+        <button id="gallery-next-btn" type="button" aria-label="Foto siguiente" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-[#3F0820] shadow-md flex items-center justify-center font-bold text-lg hover:bg-white">›</button>
       </div>
-      <div id="gallery-thumbs" class="flex gap-2 p-3 overflow-x-auto bg-slate-50 border-t border-slate-100"></div>
+      <div id="gallery-thumbs" class="flex gap-2 p-3 overflow-x-auto bg-[#dfd6e8]/40 border-t border-[#C9BBD8]/50"></div>
     </div>
   </div>
 
@@ -750,9 +750,9 @@
     id="toast"
     role="status"
     aria-live="polite"
-    class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2"
+    class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#3F0820] text-white text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2"
   >
-    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+    <svg class="w-4 h-4 text-[#79c974] shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
     </svg>
     <span id="toast-message">Producto agregado</span>
@@ -760,19 +760,19 @@
 
   <!-- PANEL LATERAL / MODAL DEL CARRITO -->
   <div id="cart-modal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog" aria-labelledby="cart-title">
-    <div id="cart-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"></div>
+    <div id="cart-backdrop" class="fixed inset-0 bg-[#3F0820]/55 backdrop-blur-xs transition-opacity"></div>
 
     <div class="fixed inset-y-0 right-0 w-full max-w-md bg-white shadow-2xl flex flex-col">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[#C9BBD8]">
         <div class="flex items-center gap-2">
-          <h2 id="cart-title" class="text-lg font-bold text-slate-900">Tu Carrito</h2>
+          <h2 id="cart-title" class="text-lg font-bold text-[#3F0820]">Tu Carrito</h2>
           <span id="drawer-count" class="px-2 py-0.5 text-xs font-bold rounded-full bg-brand-soft text-brand">0</span>
         </div>
         <div class="flex items-center gap-2">
           <button
             id="clear-cart-btn"
             type="button"
-            class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition"
+            class="hidden text-xs font-semibold text-rose-700 hover:text-rose-800 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition"
           >
             Vaciar carrito
           </button>
@@ -780,7 +780,7 @@
             id="close-cart-btn"
             type="button"
             aria-label="Cerrar carrito"
-            class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+            class="p-2 rounded-xl text-[#675274] hover:text-[#3F0820] hover:bg-[#dfd6e8]/60 transition"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -791,29 +791,29 @@
 
       <div class="flex-1 overflow-y-auto px-5 py-4 space-y-5">
         <div id="cart-empty-msg" class="text-center py-12">
-          <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+          <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-[#dfd6e8] flex items-center justify-center text-[#675274]">
             <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
             </svg>
           </div>
-          <p class="text-sm font-semibold text-slate-700 mb-1">Tu carrito está vacío</p>
-          <p class="text-xs text-slate-500">Agrega productos del catálogo para armar tu pedido.</p>
+          <p class="text-sm font-semibold text-[#3F0820] mb-1">Tu carrito está vacío</p>
+          <p class="text-xs text-[#675274]">Agrega productos del catálogo para armar tu pedido.</p>
         </div>
 
-        <ul id="cart-items-list" class="divide-y divide-slate-100"></ul>
+        <ul id="cart-items-list" class="divide-y divide-[#C9BBD8]/40"></ul>
 
-        <form id="checkout-form" class="hidden space-y-4 pt-4 border-t border-slate-200" novalidate>
-          <h3 class="text-sm font-bold text-slate-900">Datos para tu pedido</h3>
+        <form id="checkout-form" class="hidden space-y-4 pt-4 border-t border-[#C9BBD8]" novalidate>
+          <h3 class="text-sm font-bold text-[#3F0820]">Datos para tu pedido</h3>
 
           <div>
-            <label for="customer-name" class="block text-xs font-semibold text-slate-700 mb-1">
+            <label for="customer-name" class="block text-xs font-semibold text-[#3F0820] mb-1">
               Nombre completo <span class="text-rose-500">*</span>
             </label>
             <input
               id="customer-name"
               type="text"
               placeholder="Ej: María Pérez"
-              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white transition"
+              class="w-full px-3.5 py-2.5 text-sm bg-[#dfd6e8]/45 border border-[#C9BBD8] rounded-xl ring-brand focus:bg-white transition"
             />
             <p id="name-error" class="hidden mt-1 text-xs font-medium text-rose-600">
               Por favor ingresa tu nombre para enviar el pedido.
@@ -821,17 +821,17 @@
           </div>
 
           <div>
-            <span class="block text-xs font-semibold text-slate-700 mb-1.5">Método de entrega</span>
+            <span class="block text-xs font-semibold text-[#3F0820] mb-1.5">Método de entrega</span>
             <div class="grid grid-cols-2 gap-2">
               <label class="cursor-pointer">
                 <input type="radio" name="delivery-method" value="Delivery" class="option-radio sr-only" checked />
-                <div class="option-pill text-center py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 transition">
+                <div class="option-pill text-center py-2 px-3 rounded-xl border border-[#C9BBD8] text-xs sm:text-sm font-medium text-[#3F0820] transition">
                   Delivery
                 </div>
               </label>
               <label class="cursor-pointer">
                 <input type="radio" name="delivery-method" value="Retiro en tienda" class="option-radio sr-only" />
-                <div class="option-pill text-center py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 transition">
+                <div class="option-pill text-center py-2 px-3 rounded-xl border border-[#C9BBD8] text-xs sm:text-sm font-medium text-[#3F0820] transition">
                   Retiro en tienda
                 </div>
               </label>
@@ -839,41 +839,41 @@
           </div>
 
           <div id="delivery-address-wrap">
-            <label for="customer-address" class="block text-xs font-semibold text-slate-700 mb-1">
+            <label for="customer-address" class="block text-xs font-semibold text-[#3F0820] mb-1">
               Zona o dirección de entrega
             </label>
             <input
               id="customer-address"
               type="text"
               placeholder="Ej: Urb. Nueva Segovia, Calle 3..."
-              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl ring-brand focus:bg-white transition"
+              class="w-full px-3.5 py-2.5 text-sm bg-[#dfd6e8]/45 border border-[#C9BBD8] rounded-xl ring-brand focus:bg-white transition"
             />
           </div>
 
           <div>
-            <span class="block text-xs font-semibold text-slate-700 mb-1.5">Método de pago</span>
+            <span class="block text-xs font-semibold text-[#3F0820] mb-1.5">Método de pago</span>
             <div class="grid grid-cols-2 gap-2">
               <label class="cursor-pointer">
                 <input type="radio" name="payment-method" value="Pago Móvil" class="option-radio sr-only" checked />
-                <div class="option-pill text-center py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 transition">
+                <div class="option-pill text-center py-2 px-3 rounded-xl border border-[#C9BBD8] text-xs sm:text-sm font-medium text-[#3F0820] transition">
                   Pago Móvil
                 </div>
               </label>
               <label class="cursor-pointer">
                 <input type="radio" name="payment-method" value="Divisas efectivo" class="option-radio sr-only" />
-                <div class="option-pill text-center py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 transition">
+                <div class="option-pill text-center py-2 px-3 rounded-xl border border-[#C9BBD8] text-xs sm:text-sm font-medium text-[#3F0820] transition">
                   Divisas efectivo
                 </div>
               </label>
               <label class="cursor-pointer">
                 <input type="radio" name="payment-method" value="Zelle" class="option-radio sr-only" />
-                <div class="option-pill text-center py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 transition">
+                <div class="option-pill text-center py-2 px-3 rounded-xl border border-[#C9BBD8] text-xs sm:text-sm font-medium text-[#3F0820] transition">
                   Zelle
                 </div>
               </label>
               <label class="cursor-pointer">
                 <input type="radio" name="payment-method" value="Punto" class="option-radio sr-only" />
-                <div class="option-pill text-center py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 transition">
+                <div class="option-pill text-center py-2 px-3 rounded-xl border border-[#C9BBD8] text-xs sm:text-sm font-medium text-[#3F0820] transition">
                   Punto
                 </div>
               </label>
@@ -882,22 +882,22 @@
         </form>
       </div>
 
-      <div id="cart-footer" class="hidden border-t border-slate-200 bg-slate-50 px-5 py-4 space-y-3">
+      <div id="cart-footer" class="hidden border-t border-[#C9BBD8] bg-[#dfd6e8]/45 px-5 py-4 space-y-3">
         <div class="space-y-1">
-          <div class="flex items-center justify-between text-sm text-slate-600">
+          <div class="flex items-center justify-between text-sm text-[#675274]">
             <span>Subtotal en USD</span>
-            <span id="cart-subtotal-usd" class="text-base font-extrabold text-slate-900">$0.00</span>
+            <span id="cart-subtotal-usd" class="text-base font-extrabold text-[#3F0820]">$0.00</span>
           </div>
-          <div id="cart-subtotal-bs-row" class="flex items-center justify-between text-xs text-slate-500">
+          <div id="cart-subtotal-bs-row" class="flex items-center justify-between text-xs text-[#675274]">
             <span>Equivalente en Bolívares (BCV)</span>
-            <span id="cart-subtotal-bs" class="font-semibold text-slate-700">Bs. 0,00</span>
+            <span id="cart-subtotal-bs" class="font-semibold text-[#3F0820]">Bs. 0,00</span>
           </div>
         </div>
 
         <button
           id="send-whatsapp-btn"
           type="button"
-          class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2.5 transition active:scale-[0.99]"
+          class="w-full py-3.5 px-4 rounded-xl bg-[#52AE4C] hover:bg-[#42923d] text-white font-bold text-sm sm:text-base shadow-lg shadow-[#52AE4C]/25 flex items-center justify-center gap-2.5 transition active:scale-[0.99]"
         >
           <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
             <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969s-4.453-10-9.969-10zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.328-1.766-.656-3.094-1.344-5.109-4.484-5.266-4.688-.156-.203-1.266-1.688-1.266-3.219 0-1.531.797-2.281 1.078-2.594.281-.313.609-.391.813-.391.203 0 .406 0 .578.016.188.016.438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.344-.313.531-.156.188-.328.422-.469.563-.156.156-.328.328-.141.656.188.328.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.625 1.609.328.156.516.125.703-.094.188-.219.813-.953 1.031-1.281.219-.328.438-.281.734-.172.297.109 1.891.891 2.219 1.047.328.156.547.234.625.375.078.141.078.813-.172 1.516z" />
